@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026년 미래내일 일경험 사업 예산편성 계산기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<style>
+  :root{
+    --navy:#002D74; --navy-deep:#001A45; --navy-soft:#E8EEF8; --navy-line:#4C74B5;
+    --amber:#8A5200; --amber-soft:#FBF1DF; --amber-line:#D9A441;
+    --ink:#111B2E; --muted:#5C6880; --line:#D7DEEA; --line-strong:#9AA9C2;
+    --paper:#EFF2F7; --white:#fff; --alert:#9B1C1C; --alert-soft:#FCEDED; --ok:#0A6B4F;
+    --red:#ff0000;
+    --radius:4px; --shadow:0 1px 2px rgba(16,30,60,.06), 0 8px 24px rgba(16,30,60,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);
+    font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .tnum{font-variant-numeric:tabular-nums}
+
+  .masthead{background:var(--navy);color:#fff;border-bottom:5px solid var(--navy-deep)}
+  .masthead-in{max-width:1440px;margin:0 auto;padding:22px 28px 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .eyebrow{font-size:12px;letter-spacing:.22em;font-weight:600;color:#9FC0F0;margin-bottom:8px}
+  .masthead h1{margin:0;font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+  .masthead p{margin:8px 0 0;font-size:13px;color:#C3D6F2}
+  .stamp{border:1px solid var(--navy-line);border-radius:var(--radius);padding:9px 14px;font-size:12px;color:#CFE0FA;text-align:right;line-height:1.5;white-space:nowrap}
+  .stamp b{display:block;color:#fff;font-size:13px;font-weight:700}
+
+  .app{max-width:1440px;margin:0 auto;padding:24px 28px 72px;display:grid;grid-template-columns:360px minmax(0,1fr);gap:24px;align-items:start}
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto}
+  .panel-hd{padding:14px 18px;border-bottom:2px solid var(--navy)}
+  .panel-hd h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.02em}
+  .panel-bd{padding:16px 18px 20px}
+
+  fieldset{border:0;margin:0 0 18px;padding:0}
+  legend{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--muted);padding:0 0 8px;width:100%;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--navy);border-radius:var(--radius);overflow:hidden}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label{text-align:center;padding:11px 6px;font-size:14px;font-weight:700;cursor:pointer;background:var(--white);color:var(--navy);transition:.12s}
+  .seg label + label{border-left:1px solid var(--navy)}
+  .seg input:checked + label{background:var(--navy);color:#fff}
+  .seg input:focus-visible + label{outline:2px solid var(--amber);outline-offset:-4px}
+
+  .row{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+  .row label.lb{flex:1;font-size:13.5px;font-weight:500}
+  .hint{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:1px}
+  .ctl{display:flex;align-items:center;gap:5px}
+  input[type=number]{width:92px;padding:8px 9px;text-align:right;border:1px solid var(--line-strong);border-radius:var(--radius);font:inherit;font-size:14px;font-variant-numeric:tabular-nums;background:var(--white);color:var(--ink)}
+  input[type=number]:focus{outline:2px solid var(--navy);outline-offset:-1px;border-color:var(--navy)}
+  .unit{font-size:13px;color:var(--muted);min-width:16px}
+  .chk{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;padding:9px 11px;background:var(--navy-soft);border-radius:var(--radius);cursor:pointer;margin-bottom:11px}
+  .chk input{margin-top:3px;accent-color:var(--navy);width:15px;height:15px}
+  .social-zone{border-left:3px solid var(--amber-line);background:var(--amber-soft);padding:12px 12px 2px;border-radius:0 var(--radius) var(--radius) 0}
+  .social-zone .row label.lb{color:#5C3A00}
+  .hidden{display:none !important}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;min-height:32px}
+  .chip{display:inline-flex;align-items:center;gap:2px;background:var(--navy);color:#fff;border-radius:var(--radius);padding:5px 4px 5px 10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+  .chip button{background:none;border:0;color:#A9C6EE;font-size:15px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:2px}
+  .chip button:hover{color:#fff;background:rgba(255,255,255,.16)}
+  .chips-empty{font-size:12.5px;color:var(--alert);padding:6px 0}
+  .addbar{display:flex;gap:6px}
+  .addbar input{flex:1;width:auto}
+  .addbar button{flex:0 0 auto;padding:8px 14px}
+  .presets{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .presets button{padding:5px 9px;font-size:11.5px;font-weight:600;border-color:var(--line-strong);color:var(--muted)}
+
+  .btnbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+  button{font:inherit;font-size:13px;font-weight:700;padding:10px 8px;border-radius:var(--radius);border:1px solid var(--navy);background:var(--white);color:var(--navy);cursor:pointer;transition:.12s}
+  button:hover{background:var(--navy-soft)}
+  button.primary{background:var(--navy);color:#fff}
+  button.primary:hover{background:var(--navy-deep)}
+  button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+  .results{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .card-hd{display:flex;align-items:baseline;gap:10px;padding:13px 20px;border-bottom:1px solid var(--line);background:#FAFBFD;flex-wrap:wrap}
+  .card-hd h3{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.025em}
+  .card-hd .note{font-size:12px;color:var(--muted);margin-left:auto;text-align:right}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid #EBEFF6;vertical-align:baseline}
+  thead th{font-size:11.5px;letter-spacing:.06em;color:var(--muted);font-weight:700;background:#F7F9FC;border-bottom:1px solid var(--line)}
+  tbody tr:last-child td{border-bottom:0}
+  td.item{font-weight:600;white-space:nowrap}
+  td.calc{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+  td.amt,th.amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;letter-spacing:-.02em}
+  tr.sum td{background:var(--navy-soft);font-weight:800;border-top:1.5px solid var(--navy);border-bottom:0}
+  tr.grp td{background:#F2F5FA;font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--muted);padding:6px 12px}
+  .tag{font-size:11px;padding:1px 6px;border-radius:2px;background:var(--navy-soft);color:var(--navy);font-weight:700;margin-left:6px;white-space:nowrap}
+  .tag.cap{background:var(--alert-soft);color:var(--alert)}
+
+  .cmp-wrap{overflow-x:auto}
+  table.cmp{min-width:100%}
+  table.cmp th.sc{text-align:right;cursor:pointer;padding:0;vertical-align:bottom;min-width:132px}
+  table.cmp th.sc .schead{padding:10px 12px 9px;border-left:1px solid var(--line);border-bottom:3px solid transparent}
+  table.cmp th.sc.on .schead{background:var(--navy-soft);border-bottom-color:var(--navy)}
+  .schead .n{display:block;font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .schead .n em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+  .schead .t{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-top:2px;font-variant-numeric:tabular-nums}
+  .schead .bad{color:var(--alert)}
+  .schead .bar{height:4px;background:#E3E9F3;border-radius:2px;margin-top:7px;overflow:hidden}
+  .schead .bar span{display:block;height:100%;background:var(--navy);border-radius:2px}
+  table.cmp td.v{text-align:right;font-variant-numeric:tabular-nums;border-left:1px solid #EBEFF6;white-space:nowrap}
+  table.cmp td.v.on{background:#F5F8FD}
+  table.cmp td.lbl{font-weight:600;white-space:nowrap}
+  table.cmp td.lbl small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+  table.cmp tr.sub td.lbl{font-weight:400;color:var(--muted);padding-left:26px}
+  table.cmp tr.sub td.v{color:var(--muted);font-weight:600}
+  table.cmp tr.gap td{padding:0;height:8px;background:#F7F9FC;border-bottom:1px solid var(--line)}
+  /* 총사업비 합계 행 */
+  table.cmp tr.total td{background:#FFF4F4;border-top:2px solid var(--red);border-bottom:1px solid #F6D5D5;padding-top:12px;padding-bottom:12px}
+  table.cmp tr.total td.lbl{color:var(--red);font-weight:800;font-size:14.5px}
+  table.cmp tr.total td.lbl small{color:#B04A4A}
+  table.cmp tr.total td.v{color:var(--red);font-weight:800;font-size:16px;letter-spacing:-.03em}
+  table.cmp tr.total.on td.v.on{background:#FFEBEB}
+  table.cmp tr.total-ex td{background:#FFF9F9;border-bottom:1px solid var(--line)}
+  table.cmp tr.total-ex td.lbl{font-weight:700}
+  table.cmp tr.total-ex td.v{font-weight:800}
+  .delta{font-size:11px;font-weight:600;color:var(--muted);margin-left:5px}
+
+  .tabs{display:flex;gap:6px;padding:0 20px 12px;flex-wrap:wrap}
+  .tabs button{padding:7px 14px;font-size:13px;border-color:var(--line-strong);color:var(--muted);background:var(--white)}
+  .tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
+  /* 강사비 */
+  .rate{margin:0;padding:16px 20px 18px;background:var(--amber-soft);border-top:1px solid var(--amber-line)}
+  .rate h4{margin:0 0 3px;font-size:13.5px;font-weight:800;color:#5C3A00;letter-spacing:-.02em}
+  .rate .lead{font-size:12.5px;color:#7A5310;margin:0 0 12px}
+  .rate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--amber-line);border:1px solid var(--amber-line);border-radius:var(--radius);overflow:hidden;margin-bottom:14px}
+  .rate-cell{background:#fff;padding:11px 13px}
+  .rate-cell dt{font-size:11.5px;color:#7A5310;margin-bottom:3px}
+  .rate-cell dd{margin:0;font-size:19px;font-weight:800;letter-spacing:-.035em;color:var(--ink);font-variant-numeric:tabular-nums}
+  .rate-cell dd em{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+  .rate-cell dd small{display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:2px;letter-spacing:0}
+  .rate-cell.hi{background:#FFF9EC}
+  .rate-note{margin:12px 0 0;font-size:12px;color:#7A5310;line-height:1.65}
+  .rate-note b{color:#5C3A00}
+
+  .roster{background:#fff;border:1px solid var(--amber-line);border-radius:var(--radius);overflow:hidden}
+  .roster table{font-size:13px}
+  .roster th{background:#FFF7E9;color:#7A5310;border-bottom:1px solid var(--amber-line)}
+  .roster td{border-bottom:1px solid #F3E7D2}
+  .roster td.n{width:74px}
+  .roster input.cls-n{width:70px;padding:5px 7px;border-color:var(--amber-line);font-size:13px}
+  .roster tr.rsum td{background:#FFF7E9;font-weight:800;border-bottom:0}
+  .roster tr.rest td{background:#FDF3F3;color:var(--alert);font-weight:700;border-bottom:0}
+  .roster .del{border:0;background:none;color:#B08542;font-size:15px;padding:2px 7px;cursor:pointer;border-radius:2px}
+  .roster .del:hover{background:#FBEEDA;color:#7A5310}
+  .roster-bar{display:flex;gap:6px;padding:10px 12px;background:#FFFDF8;border-top:1px solid #F3E7D2;flex-wrap:wrap;align-items:center}
+  .roster-bar button{padding:6px 12px;font-size:12px;border-color:var(--amber-line);color:#7A5310;background:#fff}
+  .roster-bar button:hover{background:#FBEEDA}
+  .roster-bar button.key{background:var(--amber);border-color:var(--amber);color:#fff}
+  .roster-bar button.key:hover{background:#6E4200}
+  .roster-bar .st{margin-left:auto;font-size:12px;color:#7A5310;font-variant-numeric:tabular-nums}
+  .roster-bar .st b{color:#5C3A00}
+
+  .checks{list-style:none;margin:0;padding:6px 0}
+  .checks li{display:flex;gap:11px;padding:9px 20px;font-size:13.5px;align-items:flex-start;border-bottom:1px solid #F1F4F9}
+  .checks li:last-child{border-bottom:0}
+  .checks .mark{flex:0 0 auto;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;margin-top:2px}
+  .checks .ok .mark{background:var(--ok)}
+  .checks .warn .mark{background:var(--alert)}
+  .checks .info .mark{background:var(--navy)}
+  .checks .warn strong{color:var(--alert)}
+
+  .foot{max-width:1440px;margin:0 auto;padding:0 28px 40px;font-size:12.5px;color:var(--muted);line-height:1.75}
+  .foot h4{font-size:12px;letter-spacing:.14em;color:var(--ink);margin:0 0 8px}
+  .foot ol{margin:0;padding-left:18px}
+  .foot li{margin-bottom:4px}
+  .foot b{color:var(--ink)}
+
+  .toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,16px);background:var(--navy-deep);color:#fff;padding:11px 20px;border-radius:var(--radius);font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.22s;z-index:50}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:1080px){
+    .app{grid-template-columns:1fr;padding:18px 16px 56px}
+    .panel{position:static;max-height:none}
+    .masthead-in{padding:18px 16px}
+    .foot{padding:0 16px 36px}
+    td.calc{display:none}
+  }
+  @media print{
+    body{background:#fff}
+    .panel,.btnbar,.stamp,.tabs,.roster-bar{display:none}
+    .app{display:block;padding:0}
+    .card{box-shadow:none;break-inside:avoid;margin-bottom:12px}
+    .masthead{background:#fff;color:#000;border-bottom:2px solid #000}
+    .masthead .eyebrow,.masthead p{color:#333}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div>
+      <div class="eyebrow">공고 제2026-01호 · 미래내일 일경험 통합지원센터</div>
+      <h1>2026년 미래내일 일경험 사업 예산편성 계산기</h1>
+      <p>인턴형 · 프로젝트형 단가기준(공고문 10~13p)과 사업예산 편성가이드(14~18p) 기준 · 인원별 비교</p>
+    </div>
+    <div class="stamp"><b>산출내역서 작성용</b>인원·단가·비율 변경 시 즉시 재계산</div>
+  </div>
+</header>
+
+<main class="app">
+  <aside class="panel">
+    <div class="panel-hd"><h2>사업 조건 입력</h2></div>
+    <div class="panel-bd">
+
+      <fieldset>
+        <legend>일경험 유형</legend>
+        <div class="seg">
+          <input type="radio" name="type" id="t-intern" value="intern">
+          <label for="t-intern">인턴형</label>
+          <input type="radio" name="type" id="t-project" value="project" checked>
+          <label for="t-project">프로젝트형</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>비교할 신청 인원 (최대 6개)</legend>
+        <div class="chips" id="chips"></div>
+        <div class="addbar">
+          <input type="number" id="add-n" min="1" step="1" placeholder="인원 입력" inputmode="numeric">
+          <button type="button" id="btn-add">추가</button>
+        </div>
+        <div class="presets">
+          <button type="button" data-preset="50,100,200">50·100·200</button>
+          <button type="button" data-preset="100,150,200,300">100·150·200·300</button>
+          <button type="button" data-preset="50,100,150,200,250,300">50~300</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>기간 · 유형별 조건</legend>
+        <div class="row hidden" id="rw-iw">
+          <label class="lb" for="i-w">일경험 기간<span class="hint">인턴형 4~20주 자율 설정</span></label>
+          <span class="ctl"><input type="number" id="i-w" value="8" min="1" max="40" step="1"><span class="unit">주</span></span>
+        </div>
+        <div class="row" id="rw-pw">
+          <label class="lb" for="p-w">프로젝트 운영기간<span class="hint">6~8주 내외 · 4주 = 1개월 환산</span></label>
+          <span class="ctl"><input type="number" id="p-w" value="8" min="1" max="16" step="1"><span class="unit">주</span></span>
+        </div>
+        <div id="wrap-intern-only" class="hidden">
+          <div class="row">
+            <label class="lb" for="i-stay">체류지원비 적용 비율<span class="hint">타 지역 배치 가정치(공고문 예시 20%)</span></label>
+            <span class="ctl"><input type="number" id="i-stay" value="20" min="0" max="100" step="1"><span class="unit">%</span></span>
+          </div>
+          <label class="chk"><input type="checkbox" id="i-social-on">
+            <span><b>사회참여형 특화</b> 혼합 신청<span class="hint">단가 별도 적용 · 심사 가점 대상</span></span></label>
+          <div class="social-zone hidden" id="i-social">
+            <div class="row">
+              <label class="lb" for="i-sp">사회참여형 비중<span class="hint">가점 요건: 목표 물량의 10% 이상</span></label>
+              <span class="ctl"><input type="number" id="i-sp" value="10" min="0" max="100" step="1"><span class="unit">%</span></span>
+            </div>
+            <div class="row">
+              <label class="lb" for="i-sw">사회참여형 기간<span class="hint">4~8주 · 주 15~25시간</span></label>
+              <span class="ctl"><input type="number" id="i-sw" value="6" min="1" max="12" step="1"><span class="unit">주</span></span>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>운영기관 사업비 편성 비율</legend>
+        <div class="row">
+          <label class="lb" for="r-labor">인건비<span class="hint">미입력 시 상한 70% 적용</span></label>
+          <span class="ctl"><input type="number" id="r-labor" placeholder="70" min="0" max="100" step="0.1"><span class="unit">%</span></span>
+        </div>
+        <div class="row">
+          <label class="lb" for="r-biz">업무추진비<span class="hint">상한 5%</span></label>
+          <span class="ctl"><input type="number" id="r-biz" placeholder="5" min="0" max="100" step="0.1"><span class="unit">%</span></span>
+        </div>
+        <div class="row">
+          <label class="lb" for="r-trip">여비(국내여비)</label>
+          <span class="ctl"><input type="number" id="r-trip" placeholder="3" min="0" max="100" step="0.1"><span class="unit">%</span></span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>사전직무교육</legend>
+        <label class="chk" id="edu-toggle-wrap"><input type="checkbox" id="edu-on" checked>
+          <span><b>자체실시 · 컨소시엄</b>으로 편성<span class="hint">위탁교육 시 운영기관 예산에 미편성</span></span></label>
+        <div class="row">
+          <label class="lb" for="edu-hours">직무교육 시간<span class="hint">미입력 시 15시간 · 15시간 이상 요건</span></label>
+          <span class="ctl"><input type="number" id="edu-hours" placeholder="15" min="1" max="200" step="1"><span class="unit">시간</span></span>
+        </div>
+        <div class="row">
+          <label class="lb" for="r-edu-labor">직무교육 인건비 비율<span class="hint">교육기관 운영비 기준 · 미입력 시 70%</span></label>
+          <span class="ctl"><input type="number" id="r-edu-labor" placeholder="70" min="0" max="100" step="0.1"><span class="unit">%</span></span>
+        </div>
+        <div class="row">
+          <label class="lb" for="class-size">자동 분반 기준 인원<span class="hint">반별 편성의 초기값</span></label>
+          <span class="ctl"><input type="number" id="class-size" value="25" min="1" max="500" step="1"><span class="unit">명</span></span>
+        </div>
+      </fieldset>
+
+      <div class="btnbar">
+        <button type="button" class="primary" id="btn-xls-cmp">비교표 엑셀</button>
+        <button type="button" class="primary" id="btn-xls-form">예산산출서 엑셀</button>
+        <button type="button" id="btn-copy">산출내역서 복사</button>
+        <button type="button" id="btn-csv">비교표 CSV</button>
+        <button type="button" id="btn-print">인쇄 · PDF</button>
+        <button type="button" id="btn-reset">초기값</button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="results">
+    <div class="card">
+      <div class="card-hd"><h3>1. 인원별 예산 비교</h3><span class="note" id="n-cmp"></span></div>
+      <div class="cmp-wrap"><table class="cmp"><thead><tr id="cmp-head"></tr></thead><tbody id="cmp-body"></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h3>2. 일경험 보상금</h3><span class="note" id="n-comp"></span></div>
+      <div class="tabs" id="tabs"></div>
+      <table><thead><tr><th style="width:150px">항목</th><th>산출식</th><th class="amt" style="width:152px">금액</th></tr></thead><tbody id="tb-comp"></tbody></table>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h3>3. 운영기관 운영비</h3><span class="note" id="n-admin"></span></div>
+      <table><thead><tr><th style="width:210px">비목 · 세목</th><th>산출식</th><th class="amt" style="width:152px">금액</th></tr></thead><tbody id="tb-admin"></tbody></table>
+    </div>
+
+    <div class="card" id="card-edu">
+      <div class="card-hd"><h3>4. 사전직무교육비</h3><span class="note" id="n-edu"></span></div>
+      <table><thead><tr><th style="width:210px">항목</th><th>산출식</th><th class="amt" style="width:152px">금액</th></tr></thead><tbody id="tb-edu"></tbody></table>
+      <div class="rate" id="rate-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h3>5. 국고보조금 비목 · 세목 총괄표</h3><span class="note">공고문 별첨2 작성 예시 기준</span></div>
+      <table><thead><tr><th style="width:130px">비목</th><th style="width:170px">세목</th><th>내역</th><th class="amt" style="width:152px">금액</th><th class="amt" style="width:78px">구성비</th></tr></thead><tbody id="tb-cat"></tbody></table>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h3>6. 편성 요건 점검</h3><span class="note" id="n-check"></span></div>
+      <ul class="checks" id="ul-checks"></ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <h4>계산 근거와 해석 기준</h4>
+  <ol>
+    <li><b>단가</b>는 공고문 Ⅲ장 표를 그대로 적용했습니다. 인턴형은 주 단위(기업 5만/멘토 3.75만/청년 37.5만/체류 5만), 프로젝트형은 기업지원금·청년수당·팀지원비가 <b>4주(1개월) 단위</b>, 멘토비만 주 단위입니다.</li>
+    <li><b>총 사업비 합계(적색)</b>는 보상금 + 운영기관 운영비 + 사전직무교육비를 모두 더한 국고보조금 신청 총액이며, 프로젝트형은 직무교육비가 항상 포함됩니다. 바로 아래 줄은 참여기업에 지급되는 <b>기업지원금을 제외한 금액</b>으로, 운영기관·청년·교육기관에 실제 투입되는 규모를 봅니다.</li>
+    <li><b>인건비 70% · 업무추진비 5% 상한</b>의 산정 기준은 운영기관에 실제 교부되는 <b>운영기관 운영비(인당 70만/80만원)</b>로 잡았습니다. 참여기업·청년·직무교육기관 지급분은 통과성 경비이므로 제외한 해석입니다.</li>
+    <li><b>직무교육비</b>는 교육기관 운영비(1인·1시간 1만원 × 입력 시간)와 청년 직무교육수당(1인·1일 1만원)으로 나뉘며, 교육 일수는 1일 8시간 기준으로 환산합니다(15시간 → 2일, 공고문 예시와 동일).</li>
+    <li><b>강사비</b>는 교육기관 운영비에서 인건비를 뺀 잔액 전체를 강사비로 배정한다는 가정입니다. 반별 인원을 입력하면 각 반의 강사비 총액(1만원 × 반 인원 × 교육시간 × 강사비 비율)과 시간당 단가를 산출합니다. 시간당 단가는 교육시간과 무관하게 <b>반 인원에만 비례</b>합니다.</li>
+    <li>공고문 별첨2 유의사항에 따라 <b>사업계획서에 기재된 참여인력에게는 강사료·원고료를 지급할 수 없습니다</b>(인건비 지원 여부 무관). 강사비는 외부 강사 기준으로 편성해야 합니다.</li>
+    <li><b>엑셀 내보내기</b>는 두 가지입니다. ‘비교표 엑셀’은 인원별 비교표를 서식이 적용된 시트로 저장하고, ‘예산산출서 엑셀’은 공고문 붙임2 양식(인턴형·프로젝트형)의 구성을 따라 <b>인원 시나리오마다 ‘일경험’·‘사전직무교육’ 두 시트</b>를 생성합니다. 합계·비율은 수식(SUM·SUMIF·비율)으로 들어가 있어 셀을 수정하면 자동 재계산되며, 연두색 셀은 기관에서 확인·보완할 입력값, 회색 셀은 자동 산출값입니다.</li>
+    <li>양식상 ‘일경험’ 시트와 ‘사전직무교육’ 시트는 각각 별도의 산출서이므로 일경험 시트의 총사업비에는 직무교육비가 포함되지 않습니다. 두 시트를 합한 전체 금액은 일경험 시트 하단 각주와 비교표의 ‘총 사업비 합계’에서 확인할 수 있습니다.</li>
+    <li>참고 — 공고문 10p 인턴형 예시1의 “보상금 359,000,000원”은 항목별 합계(40,000,000+30,000,000+8,000,000+300,000,000)와 맞지 않는 <b>공고문 표기 오류</b>로 보이며 실제 합계는 378,000,000원입니다. 본 계산기는 단가기준을 정본으로 계산합니다.</li>
+  </ol>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var U = {
+    intern:{
+      general:{company:50000, mentor:37500, youth:375000, stay:50000, admin:700000, label:'일반'},
+      social :{company:100000, mentor:75000, youth:375000, stay:50000, admin:800000, label:'사회참여형 특화'}
+    },
+    project:{company:50000, mentor:37500, youth:400000, team:900000, admin:700000, teamSize:4},
+    edu:{inst:10000, hours:15, youth:10000, hoursPerDay:8}
+  };
+  var AUDIT = [
+    {limit:200000000, fee:2000000, txt:'2억원 미만'},
+    {limit:500000000, fee:3000000, txt:'2억~5억원'},
+    {limit:1000000000, fee:4000000, txt:'5억~10억원'},
+    {limit:Infinity,   fee:5000000, txt:'10억원 이상'}
+  ];
+
+  var $ = function(id){return document.getElementById(id);};
+  var nf = function(n){return Math.round(n).toLocaleString('ko-KR');};
+  var wn = function(n){return nf(n)+'원';};
+  function brief(n){
+    if(n>=100000000) return (n/100000000).toFixed(2).replace(/\.?0+$/,'')+'억';
+    if(n>=10000) return nf(n/10000)+'만';
+    return nf(n);
+  }
+  function pctTxt(r){ return (r*100).toFixed(1).replace(/\.0$/,'')+'%'; }
+  function numVal(el, fb){ var v=parseFloat(el.value); return (el.value.trim()===''||isNaN(v))?fb:v; }
+  function floorTo(n,u){ return Math.floor(n/u)*u; }
+
+  var scenarios = [50,100,200];
+  var selected = 1;
+  var rosters = {};   // { headcount: [반별 인원] } — 사용자가 조정한 경우에만 보관
+
+  function cfg(){
+    var type = document.querySelector('input[name=type]:checked').value;
+    return {
+      type:type,
+      weeks: type==='intern' ? Math.max(0,numVal($('i-w'),8)) : Math.max(0,numVal($('p-w'),8)),
+      socialOn: type==='intern' && $('i-social-on').checked,
+      socialPct: numVal($('i-sp'),10)/100,
+      socialWeeks: Math.max(0,numVal($('i-sw'),6)),
+      stayRate: numVal($('i-stay'),20)/100,
+      laborRate: numVal($('r-labor'),70)/100,
+      bizRate: numVal($('r-biz'),5)/100,
+      tripRate: numVal($('r-trip'),3)/100,
+      eduOn: type==='project' ? true : $('edu-on').checked,
+      eduHours: Math.max(1, Math.round(numVal($('edu-hours'), U.edu.hours))),
+      eduLaborRate: numVal($('r-edu-labor'),70)/100,
+      classSize: Math.max(1, Math.round(numVal($('class-size'),25)))
+    };
+  }
+
+  function autoSplit(n, size){
+    var out=[], left=Math.max(0,Math.round(n));
+    if(left===0) return out;
+    while(left>0 && out.length<40){ var t=Math.min(size,left); out.push(t); left-=t; }
+    return out;
+  }
+  function getRoster(n, c){
+    var r = rosters[n];
+    if(!r){ return autoSplit(n, c.classSize); }
+    var sum=0, clean=[];
+    r.forEach(function(v){ v=Math.max(0,Math.round(v)||0); if(sum+v>n) v=Math.max(0,n-sum); sum+=v; clean.push(v); });
+    return clean;
+  }
+
+  /* ── 시나리오 1건 계산 ───────────── */
+  function calc(n, c){
+    var comp=[], adminTotal=0, teamTotal=0, companyTotal=0, meta={};
+    n = Math.max(0, Math.round(n));
+
+    if(c.type==='intern'){
+      var socialN = c.socialOn ? Math.round(n*c.socialPct) : 0;
+      var generalN = n - socialN;
+      meta.parts={
+        general:{n:generalN, w:c.weeks, unit:U.intern.general, company:0, mentor:0, stay:0, youth:0, admin:0},
+        social :{n:socialN, w:c.socialWeeks, unit:U.intern.social, company:0, mentor:0, stay:0, youth:0, admin:0}
+      };
+      [{k:'general',n:generalN,w:c.weeks,u:U.intern.general},{k:'social',n:socialN,w:c.socialWeeks,u:U.intern.social}].forEach(function(g){
+        if(g.n<=0) return;
+        var P=meta.parts[g.k];
+        if(c.socialOn) comp.push({grp:g.u.label+' '+nf(g.n)+'명 · '+g.w+'주'});
+        var cAmt=g.u.company*g.n*g.w; companyTotal+=cAmt; P.company=cAmt;
+        P.mentor=g.u.mentor*g.n*g.w; P.stay=g.u.stay*g.n*g.w*c.stayRate; P.youth=g.u.youth*g.n*g.w; P.admin=g.u.admin*g.n;
+        comp.push({item:'기업지원금', calc:nf(g.u.company)+'원 × '+nf(g.n)+'명 × '+g.w+'주', amt:cAmt});
+        comp.push({item:'멘토비', calc:nf(g.u.mentor)+'원 × '+nf(g.n)+'명 × '+g.w+'주', amt:P.mentor});
+        comp.push({item:'체류지원비', calc:nf(g.u.stay)+'원 × '+nf(g.n)+'명 × '+g.w+'주 × '+nf(c.stayRate*100)+'%', amt:P.stay});
+        comp.push({item:'청년지원금', calc:nf(g.u.youth)+'원 × '+nf(g.n)+'명 × '+g.w+'주', amt:P.youth});
+        adminTotal += P.admin;
+      });
+      meta.generalN=generalN; meta.socialN=socialN;
+      meta.adminCalc = [{n:generalN,u:U.intern.general},{n:socialN,u:U.intern.social}].filter(function(g){return g.n>0;})
+        .map(function(g){return nf(g.u.admin)+'원 × '+nf(g.n)+'명';}).join('  +  ');
+      meta.typeLabel='인턴형'+(c.socialOn?' (일반+사회참여형)':' (일반)');
+      meta.periodLabel=c.weeks+'주'+(c.socialOn?' / 특화 '+c.socialWeeks+'주':'');
+    } else {
+      var teams=Math.ceil(n/U.project.teamSize), months=c.weeks/4;
+      var mL=(Math.round(months*100)/100)+'개월('+c.weeks+'주)';
+      companyTotal = U.project.company*n*months;
+      comp.push({item:'기업지원금', calc:nf(U.project.company)+'원 × '+nf(n)+'명 × '+mL, amt:companyTotal});
+      comp.push({item:'멘토비', calc:nf(U.project.mentor)+'원 × '+nf(n)+'명 × '+c.weeks+'주', amt:U.project.mentor*n*c.weeks});
+      comp.push({item:'청년지원금', calc:nf(U.project.youth)+'원 × '+nf(n)+'명 × '+mL, amt:U.project.youth*n*months});
+      teamTotal=U.project.team*teams*months;
+      comp.push({item:'팀지원비', calc:nf(U.project.team)+'원 × '+nf(teams)+'개팀 × '+mL, amt:teamTotal, note:'회계정산금 구간 산정 포함'});
+      adminTotal=U.project.admin*n;
+      meta.teams=teams; meta.months=months;
+      meta.parts={n:n, teams:teams, months:months, weeks:c.weeks, company:companyTotal,
+        mentor:U.project.mentor*n*c.weeks, team:teamTotal, youth:U.project.youth*n*months, admin:adminTotal};
+      meta.adminCalc=nf(U.project.admin)+'원 × '+nf(n)+'명';
+      meta.typeLabel='프로젝트형'; meta.periodLabel=mL;
+    }
+
+    var compTotal = comp.reduce(function(s,r){return s+(r.amt||0);},0);
+    var days = Math.max(1, Math.ceil(c.eduHours/U.edu.hoursPerDay));
+    var eduInst = c.eduOn ? U.edu.inst*n*c.eduHours : 0;
+    var eduYouth = c.eduOn ? U.edu.youth*n*days : 0;
+
+    var auditBase = adminTotal + teamTotal;
+    var bracket = AUDIT[3];
+    for(var i=0;i<AUDIT.length;i++){ if(auditBase < AUDIT[i].limit){ bracket=AUDIT[i]; break; } }
+
+    var labor=floorTo(adminTotal*c.laborRate,1000);
+    var biz  =floorTo(adminTotal*c.bizRate,1000);
+    var trip =floorTo(adminTotal*c.tripRate,1000);
+    var oper =adminTotal-labor-biz-trip;
+
+    var eduLaborAmt=floorTo(eduInst*c.eduLaborRate,1000);
+    var eduOperAmt =eduInst-eduLaborAmt;          // 강사비 재원 (인건비 제외 운영비 전액)
+    var feeRate = 1 - c.eduLaborRate;             // 강사비 비율
+
+    /* 반별 강사비 */
+    var roster = c.eduOn ? getRoster(n,c) : [];
+    var classes = roster.map(function(cn){
+      var total = U.edu.inst*cn*c.eduHours*feeRate;
+      return {n:cn, hours:c.eduHours, perHour: total/c.eduHours, total:total};
+    });
+    var assigned = roster.reduce(function(s,v){return s+v;},0);
+    var teachHours = c.eduHours*classes.length;
+    var feeAssigned = classes.reduce(function(s,x){return s+x.total;},0);
+    var avgPerHour = teachHours? feeAssigned/teachHours : 0;
+
+    var grandTotal = compTotal + adminTotal + eduInst + eduYouth;
+
+    return {
+      n:n, cfg:c, meta:meta, comp:comp, compTotal:compTotal, companyTotal:companyTotal,
+      adminTotal:adminTotal, teamTotal:teamTotal,
+      labor:labor, biz:biz, trip:trip, oper:oper,
+      eduHours:c.eduHours, eduDays:days, eduInst:eduInst, eduYouth:eduYouth,
+      eduLaborAmt:eduLaborAmt, eduOperAmt:eduOperAmt, feeRate:feeRate,
+      roster:roster, classes:classes, assigned:assigned, unassigned:n-assigned,
+      teachHours:teachHours, feeAssigned:feeAssigned, avgPerHour:avgPerHour,
+      audit:bracket.fee, auditTxt:bracket.txt, auditBase:auditBase,
+      grandTotal:grandTotal, grandExCompany: grandTotal - companyTotal
+    };
+  }
+
+  /* ── 렌더 ───────────── */
+  function row(cells, cls){ return '<tr'+(cls?' class="'+cls+'"':'')+'>'+cells+'</tr>'; }
+
+  function renderChips(){
+    if(!scenarios.length){ $('chips').innerHTML='<div class="chips-empty">비교할 인원을 1개 이상 추가하세요.</div>'; return; }
+    $('chips').innerHTML = scenarios.map(function(n,i){
+      return '<span class="chip">'+nf(n)+'명<button type="button" data-rm="'+i+'" aria-label="'+nf(n)+'명 삭제">×</button></span>';
+    }).join('');
+  }
+
+  function render(){
+    var c = cfg();
+    renderChips();
+    if(selected>=scenarios.length) selected=Math.max(0,scenarios.length-1);
+    var list = scenarios.map(function(n){ return calc(n,c); });
+    window.__data = {list:list, cfg:c, selected:selected};
+
+    if(!list.length){
+      $('cmp-head').innerHTML=''; $('cmp-body').innerHTML=row('<td class="lbl">인원을 추가하면 비교표가 표시됩니다.</td>');
+      ['tabs','tb-comp','tb-admin','tb-edu','tb-cat','ul-checks'].forEach(function(id){$(id).innerHTML='';});
+      $('rate-box').innerHTML=''; return;
+    }
+
+    var maxTotal = Math.max.apply(null, list.map(function(d){return d.grandTotal;}));
+    var minReq = 50;
+
+    $('n-cmp').innerHTML = list[0].meta.typeLabel+' · '+list[0].meta.periodLabel+
+      ' <span class="tag">열 머리글을 누르면 상세내역이 바뀝니다</span>';
+    $('cmp-head').innerHTML = '<th style="min-width:196px">구분</th>' + list.map(function(d,i){
+      return '<th class="sc'+(i===selected?' on':'')+'" data-sel="'+i+'"><div class="schead">'+
+        '<span class="n">'+nf(d.n)+'<em>명</em></span>'+
+        '<span class="t'+(d.n<minReq?' bad':'')+'">'+brief(d.grandTotal)+'원</span>'+
+        '<span class="bar"><span style="width:'+(maxTotal?(d.grandTotal/maxTotal*100).toFixed(1):0)+'%"></span></span>'+
+        '</div></th>';
+    }).join('');
+
+    function cmpRow(label, sub, fn, cls){
+      return row('<td class="lbl">'+label+(sub?'<small>'+sub+'</small>':'')+'</td>'+
+        list.map(function(d,i){ return '<td class="v'+(i===selected?' on':'')+'">'+fn(d,i)+'</td>'; }).join(''), cls);
+    }
+
+    var b='';
+    /* ── 총 사업비 합계 (최상단) ── */
+    b += cmpRow('총 사업비 합계', c.eduOn?'보상금 + 운영기관 운영비 + 직무교육비':'보상금 + 운영기관 운영비',
+          function(d){return wn(d.grandTotal);}, 'total');
+    b += cmpRow('총 사업비 (기업지원금 제외)','참여기업 지급분 '+'차감',
+          function(d){return wn(d.grandExCompany);}, 'total-ex');
+    b += cmpRow('1인당 총사업비','',function(d){return d.n? wn(d.grandTotal/d.n):'—';},'sub');
+    b += row('<td colspan="'+(list.length+1)+'"></td>','gap');
+
+    if(c.type==='project') b += cmpRow('팀 수','1팀 4명 기준',function(d){return nf(d.meta.teams)+'개팀';},'sub');
+    else if(c.socialOn) b += cmpRow('일반 / 사회참여형','인원 배분',function(d){return nf(d.meta.generalN)+' / '+nf(d.meta.socialN)+'명';},'sub');
+
+    b += cmpRow('일경험 보상금','보전금(310) 보상금(01)',function(d){return wn(d.compTotal);});
+    b += cmpRow('└ 기업지원금','참여기업 지급분',function(d){return wn(d.companyTotal);},'sub');
+    b += cmpRow('운영기관 운영비','인당 '+(c.type==='project'?'70만원':(c.socialOn?'70만/80만원':'70만원')),function(d){return wn(d.adminTotal);});
+    b += cmpRow('└ 인건비 ('+pctTxt(c.laborRate)+')','',function(d){return wn(d.labor);},'sub');
+    b += cmpRow('└ 운영비 · 여비 · 업무추진비','',function(d){return wn(d.oper+d.trip+d.biz);},'sub');
+    if(c.eduOn){
+      b += cmpRow('사전직무교육비',c.eduHours+'시간 · '+list[0].eduDays+'일',function(d){return wn(d.eduInst+d.eduYouth);});
+      b += cmpRow('└ 강사비 재원','인건비 '+pctTxt(c.eduLaborRate)+' 차감 후 전액',function(d){return wn(d.eduOperAmt);},'sub');
+      b += cmpRow('└ 시간당 강사비','반별 편성 평균',function(d){
+        return wn(Math.round(d.avgPerHour))+'<span class="delta">'+d.classes.length+'개반</span>';},'sub');
+    }
+    b += cmpRow('회계정산금','구간별 정액',function(d){return wn(d.audit)+'<span class="delta">'+d.auditTxt+'</span>';},'sub');
+    b += cmpRow('최소 신청물량','50명 이상',function(d){
+      return d.n>=minReq?'<span class="tag">충족</span>':'<span class="tag cap">미달</span>';},'sub');
+    $('cmp-body').innerHTML=b;
+
+    $('tabs').innerHTML = list.map(function(d,i){
+      return '<button type="button" data-sel="'+i+'" class="'+(i===selected?'on':'')+'">'+nf(d.n)+'명 상세</button>';
+    }).join('');
+
+    var d = list[selected];
+
+    /* 보상금 */
+    var h='';
+    d.comp.forEach(function(r){
+      if(r.grp){ h+=row('<td colspan="3">'+r.grp+'</td>','grp'); return; }
+      h+=row('<td class="item">'+r.item+(r.note?'<span class="tag">'+r.note+'</span>':'')+'</td>'+
+             '<td class="calc">'+r.calc+'</td><td class="amt">'+wn(r.amt)+'</td>');
+    });
+    h+=row('<td class="item">보상금 합계</td><td class="calc"></td><td class="amt">'+wn(d.compTotal)+'</td>','sum');
+    $('tb-comp').innerHTML=h;
+    $('n-comp').textContent = nf(d.n)+'명 기준 · 보전금(310) 보상금(01)';
+
+    /* 운영기관 운영비 */
+    $('n-admin').innerHTML = nf(d.n)+'명 기준 · 산정 기준액 '+wn(d.adminTotal);
+    var a='';
+    a+=row('<td class="item">인건비(110) 보수(01)</td><td class="calc">'+wn(d.adminTotal)+' × '+pctTxt(c.laborRate)+
+      (c.laborRate>0.7?'<span class="tag cap">상한 70% 초과</span>':'<span class="tag">70% 이내</span>')+'</td><td class="amt">'+wn(d.labor)+'</td>');
+    a+=row('<td class="item">운영비(210) 일반수용비(01) 등</td><td class="calc">잔여액 · 회계정산금 '+wn(d.audit)+' 포함 편성</td><td class="amt">'+wn(d.oper)+'</td>');
+    a+=row('<td class="item">여비(220) 국내여비(01)</td><td class="calc">'+wn(d.adminTotal)+' × '+pctTxt(c.tripRate)+'</td><td class="amt">'+wn(d.trip)+'</td>');
+    a+=row('<td class="item">업무추진비(240) 사업추진비(01)</td><td class="calc">'+wn(d.adminTotal)+' × '+pctTxt(c.bizRate)+
+      (c.bizRate>0.05?'<span class="tag cap">상한 5% 초과</span>':'<span class="tag">5% 이내</span>')+'</td><td class="amt">'+wn(d.biz)+'</td>');
+    a+=row('<td class="item">운영기관 운영비 합계</td><td class="calc">'+d.meta.adminCalc+'</td><td class="amt">'+wn(d.adminTotal)+'</td>','sum');
+    $('tb-admin').innerHTML=a;
+
+    /* 직무교육 + 반별 강사비 */
+    if(!c.eduOn){ $('card-edu').classList.add('hidden'); }
+    else{
+      $('card-edu').classList.remove('hidden');
+      $('n-edu').textContent = nf(d.n)+'명 기준 · '+d.eduHours+'시간 · '+d.eduDays+'일 (1일 8시간 환산)';
+      var e='';
+      e+=row('<td class="item">교육기관 운영비</td><td class="calc">'+nf(U.edu.inst)+'원 × '+nf(d.n)+'명 × '+d.eduHours+'시간</td><td class="amt">'+wn(d.eduInst)+'</td>');
+      e+=row('<td class="item">└ 인건비(110) 보수(01)</td><td class="calc">'+wn(d.eduInst)+' × '+pctTxt(c.eduLaborRate)+'</td><td class="amt">'+wn(d.eduLaborAmt)+'</td>');
+      e+=row('<td class="item">└ 운영비(210) 일반수용비(01) 등</td><td class="calc">잔여액 전액을 강사비로 배정</td><td class="amt">'+wn(d.eduOperAmt)+'</td>');
+      e+=row('<td class="item">청년 직무교육수당</td><td class="calc">'+nf(U.edu.youth)+'원 × '+nf(d.n)+'명 × '+d.eduDays+'일('+d.eduHours+'시간)</td><td class="amt">'+wn(d.eduYouth)+'</td>');
+      e+=row('<td class="item">직무교육비 합계</td><td class="calc"></td><td class="amt">'+wn(d.eduInst+d.eduYouth)+'</td>','sum');
+      $('tb-edu').innerHTML=e;
+
+      var stdHour = U.edu.inst*c.classSize*d.feeRate;
+      var judge = d.avgPerHour>=300000 ? '평균 시간당 단가가 통상 외부강사 기준(10~20만원)을 크게 상회합니다. 반 인원을 줄이거나 일부를 교재·조교·임차 비용으로 돌리는 편성이 현실적입니다.'
+                : d.avgPerHour>=100000 ? '평균 시간당 단가가 통상 외부강사 기준(10~20만원) 범위에 들어옵니다.'
+                : '평균 시간당 단가가 통상 외부강사 기준(10~20만원)보다 낮습니다. 반 인원을 늘리거나 직무교육 인건비 비율을 낮춰 검토하세요.';
+
+      var rTable = '<div class="roster"><table><thead><tr>'+
+        '<th style="width:64px">반</th><th style="width:96px">인원</th><th>강사비 산출식</th>'+
+        '<th class="amt" style="width:118px">시간당 강사비</th><th class="amt" style="width:128px">강사비 총액</th><th style="width:42px"></th>'+
+        '</tr></thead><tbody>';
+      if(!d.classes.length){
+        rTable += row('<td colspan="6" style="color:var(--muted)">반이 없습니다. ‘잔여계산’으로 전원을 한 반에 배정하거나 ‘자동 분반’을 눌러보세요.</td>');
+      }
+      d.classes.forEach(function(x,i){
+        rTable += row(
+          '<td>'+(i+1)+'반</td>'+
+          '<td class="n"><input type="number" class="cls-n" data-idx="'+i+'" value="'+x.n+'" min="0" max="'+d.n+'" step="1"></td>'+
+          '<td class="calc">'+nf(U.edu.inst)+'원 × '+nf(x.n)+'명 × '+d.eduHours+'시간 × '+pctTxt(d.feeRate)+'</td>'+
+          '<td class="amt">'+wn(x.perHour)+'</td>'+
+          '<td class="amt">'+wn(x.total)+'</td>'+
+          '<td><button type="button" class="del" data-del="'+i+'" aria-label="'+(i+1)+'반 삭제">×</button></td>');
+      });
+      rTable += row('<td>합계</td><td class="n">'+nf(d.assigned)+'명</td>'+
+        '<td class="calc">'+d.classes.length+'개 반 × '+d.eduHours+'시간 = 총 '+nf(d.teachHours)+'시간</td>'+
+        '<td class="amt">'+wn(Math.round(d.avgPerHour))+'</td><td class="amt">'+wn(d.feeAssigned)+'</td><td></td>','rsum');
+      if(d.unassigned>0){
+        rTable += row('<td>미배정</td><td class="n">'+nf(d.unassigned)+'명</td>'+
+          '<td class="calc">반에 배정되지 않은 인원 · 강사비 미산출</td><td class="amt">—</td>'+
+          '<td class="amt">'+wn(d.eduOperAmt-d.feeAssigned)+'</td><td></td>','rest');
+      }
+      rTable += '</tbody></table><div class="roster-bar">'+
+        '<button type="button" class="key" id="btn-rest">잔여계산</button>'+
+        '<button type="button" id="btn-addcls">반 추가</button>'+
+        '<button type="button" id="btn-autocls">자동 분반</button>'+
+        '<span class="st">배정 <b>'+nf(d.assigned)+'명</b> / 신청 '+nf(d.n)+'명 · 잔여 <b>'+nf(d.unassigned)+'명</b></span>'+
+        '</div></div>';
+
+      $('rate-box').innerHTML =
+        '<h4>강사비 시간당 단가 — 인건비를 제외한 운영비 전액을 강사비로 배정</h4>'+
+        '<p class="lead">교육기관 운영비 '+wn(d.eduInst)+' 중 인건비 '+pctTxt(c.eduLaborRate)+'('+wn(d.eduLaborAmt)+')를 제외한 <b>'+wn(d.eduOperAmt)+'</b>이 강사비 재원입니다.</p>'+
+        '<dl class="rate-grid">'+
+          '<div class="rate-cell hi"><dt>강사비 재원 (총액)</dt><dd>'+nf(d.eduOperAmt)+'<em>원</em><small>'+wn(d.eduInst)+' × '+pctTxt(d.feeRate)+'</small></dd></div>'+
+          '<div class="rate-cell hi"><dt>평균 시간당 강사비</dt><dd>'+nf(d.avgPerHour)+'<em>원/시간</em><small>'+wn(d.feeAssigned)+' ÷ '+nf(d.teachHours)+'시간</small></dd></div>'+
+          '<div class="rate-cell"><dt>표준 반('+nf(c.classSize)+'명) 시간당 단가</dt><dd>'+nf(stdHour)+'<em>원/시간</em><small>자동 분반 기준</small></dd></div>'+
+          '<div class="rate-cell"><dt>총 강의시간</dt><dd>'+nf(d.teachHours)+'<em>시간</em><small>'+d.eduHours+'시간 × '+d.classes.length+'개 반</small></dd></div>'+
+        '</dl>'+
+        rTable+
+        '<p class="rate-note">'+judge+' 반별 인원 합계는 신청인원 '+nf(d.n)+'명을 넘을 수 없으며, 초과 입력 시 잔여 인원까지만 자동 조정됩니다. 강사료·원고료는 <b>사업계획서에 기재된 참여인력에게 지급할 수 없으므로</b>(인건비 지원 여부 무관) 외부 강사 기준으로 편성해야 합니다.</p>';
+    }
+
+    /* 비목 총괄 */
+    var laborAll=d.labor+d.eduLaborAmt, operAll=d.oper+d.eduOperAmt, compAll=d.compTotal+d.eduYouth;
+    var pc=function(v){ return d.grandTotal?(v/d.grandTotal*100).toFixed(1)+'%':'0%'; };
+    var t='';
+    t+=row('<td class="item">인건비(110)</td><td>보수(01)</td><td class="calc">전담·겸직 인력 보수'+(c.eduOn?' (운영기관 + 직무교육)':'')+'</td><td class="amt">'+wn(laborAll)+'</td><td class="amt">'+pc(laborAll)+'</td>');
+    t+=row('<td class="item">운영비(210)</td><td>일반수용비(01) 외</td><td class="calc">사무용품·인쇄·홍보물·회의비·회계정산금('+brief(d.audit)+'원)'+(c.eduOn?'·강사비('+brief(d.eduOperAmt)+'원)':'')+'·공공요금·임차료</td><td class="amt">'+wn(operAll)+'</td><td class="amt">'+pc(operAll)+'</td>');
+    t+=row('<td class="item">여비(220)</td><td>국내여비(01)</td><td class="calc">기업·기관 방문 출장경비</td><td class="amt">'+wn(d.trip)+'</td><td class="amt">'+pc(d.trip)+'</td>');
+    t+=row('<td class="item">업무추진비(240)</td><td>사업추진비(01)</td><td class="calc">간담회비 등 (1인 3만원 이내)</td><td class="amt">'+wn(d.biz)+'</td><td class="amt">'+pc(d.biz)+'</td>');
+    t+=row('<td class="item">보전금(310)</td><td>보상금(01)</td><td class="calc">참여청년·참여기업·멘토 지원금'+(c.eduOn?' + 직무교육수당':'')+'</td><td class="amt">'+wn(compAll)+'</td><td class="amt">'+pc(compAll)+'</td>');
+    t+=row('<td class="item">총 사업비</td><td></td><td class="calc"></td><td class="amt">'+wn(d.grandTotal)+'</td><td class="amt">100%</td>','sum');
+    $('tb-cat').innerHTML=t;
+
+    /* 점검 */
+    $('n-check').textContent = nf(d.n)+'명 시나리오 기준';
+    var ck=[], push=function(lv,txt){ck.push({lv:lv,txt:txt});};
+    if(c.type==='intern'){
+      if(c.socialOn){
+        if(d.meta.generalN<50) push('warn','<strong>일반 프로그램 최소 물량 미달</strong> — 현재 '+nf(d.meta.generalN)+'명. 혼합 신청 시에도 일반은 50명 이상이어야 합니다.');
+        if(d.meta.socialN<10) push('warn','<strong>사회참여형 최소 물량 미달</strong> — 혼합 신청 시 10명 이상(단독 신청 시 50명 이상)이어야 합니다.');
+        else if(c.socialPct>=0.10) push('ok','사회참여형 비중 '+pctTxt(c.socialPct)+' — 목표 물량 10% 이상으로 심사 가점 5점 요건을 충족합니다.');
+        else push('info','사회참여형 비중이 '+pctTxt(c.socialPct)+'입니다. 가점(5점)은 목표 물량의 10% 이상일 때 부여됩니다.');
+        if(c.socialWeeks<4||c.socialWeeks>8) push('warn','<strong>사회참여형 기간 범위 이탈</strong> — 4~8주, 주 15~25시간으로 설계해야 합니다.');
+      } else {
+        if(d.n<50) push('warn','<strong>최소 신청 물량 미달</strong> — 인턴형 일반은 50명 이상 신청해야 합니다.');
+        else push('ok','인턴형 최소 신청 물량(50명) 충족');
+      }
+      if(c.weeks<4||c.weeks>20) push('warn','<strong>일경험 기간 범위 이탈</strong> — 인턴형은 4~20주 내에서 설정합니다.');
+      push('info','청년지원금은 <b>주 25시간 운영</b> 가정 단가입니다. 주 25시간 이상 확대 운영은 별도 심사·승인 대상입니다.');
+    } else {
+      if(d.n<50) push('warn','<strong>최소 신청 물량 미달</strong> — 프로젝트형은 50명 이상 신청해야 합니다.');
+      else push('ok','프로젝트형 최소 신청 물량(50명) 충족');
+      if(c.weeks<6||c.weeks>8) push('warn','<strong>운영기간 범위 이탈</strong> — 프로젝트형은 6~8주 내외로 설계합니다.');
+      if(d.n%U.project.teamSize!==0) push('info','1팀 4명 기준으로 '+d.meta.teams+'개팀이 산출되었습니다. 마지막 팀이 '+(d.n%U.project.teamSize)+'명이므로 팀지원비 산정 근거를 사업계획서에 명시하세요.');
+      push('info','프로젝트형은 <b>직무교육비가 총 사업비에 포함</b>되어 편성됩니다. 팀지원비는 회계정산금 구간 산정에 포함되는 프로젝트 기획비·실행비입니다.');
+    }
+    if(c.eduOn && c.eduHours<15) push('warn','<strong>직무교육 시간 부족</strong> — 공고문 기준 직무교육은 15시간 이상이어야 합니다. 현재 '+c.eduHours+'시간.');
+    if(c.laborRate>0.7) push('warn','<strong>인건비 상한 초과</strong> — 총 사업비의 70% 이내로 편성해야 합니다.');
+    if(c.bizRate>0.05) push('warn','<strong>업무추진비 상한 초과</strong> — 총 사업비의 5% 이내로 편성해야 합니다.');
+    if(d.oper<d.audit) push('warn','<strong>운영비 부족</strong> — 회계정산금 '+wn(d.audit)+'을 일반수용비에 편성해야 하는데 운영비 잔액이 '+wn(d.oper)+'입니다. 인건비·여비 비율을 낮추세요.');
+    else push('ok','회계정산금 '+wn(d.audit)+' ('+d.auditTxt+' 구간, 산정기준액 '+brief(d.auditBase)+'원) 편성 가능');
+    if(c.eduOn){
+      if(d.unassigned>0) push('warn','<strong>반 미배정 인원 '+nf(d.unassigned)+'명</strong> — 강사비 '+wn(d.eduOperAmt-d.feeAssigned)+'이 산출되지 않았습니다. ‘잔여계산’으로 배정하세요.');
+      else push('ok','반별 인원 '+nf(d.assigned)+'명 전원 배정 완료 — 강사비 '+wn(d.feeAssigned)+', 평균 시간당 '+wn(Math.round(d.avgPerHour))+'.');
+    }
+    if(d.n>=200) push('info','목표인원 200명 이상 — <b>인건비 100% 지원 전담자 1명 이상</b> 편성이 필수입니다.');
+    if(d.grandTotal>=1000000000) push('info','교부금 10억원 이상 — 외부 <b>회계감사 이행 의무</b> 대상입니다. 교부결정 통지일로부터 3개월 이내 감사인을 선임해야 합니다.');
+    push('info','자산성 물품(PC·노트북·프린터), LMS 등 플랫폼 구축비, 이행보증증권 수수료, 운영기관 부동산 임차료는 편성 불가 항목입니다.');
+    $('ul-checks').innerHTML = ck.map(function(x){
+      var m=x.lv==='ok'?'✓':(x.lv==='warn'?'!':'i');
+      return '<li class="'+x.lv+'"><span class="mark">'+m+'</span><span>'+x.txt+'</span></li>';
+    }).join('');
+  }
+
+  /* ── 내보내기 ───────────── */
+  function toText(){
+    var D=window.__data, d=D.list[D.selected], c=D.cfg, L=[];
+    L.push('[2026년 미래내일 일경험 사업 산출내역서]');
+    L.push('유형: '+d.meta.typeLabel+'  /  목표인원: '+nf(d.n)+'명'+(c.type==='project'?' ('+d.meta.teams+'개팀)':'')+'  /  기간: '+d.meta.periodLabel);
+    L.push('총 사업비 합계: '+wn(d.grandTotal)+(c.eduOn?'  (직무교육비 포함)':''));
+    L.push('총 사업비(기업지원금 제외): '+wn(d.grandExCompany));
+    L.push('');
+    L.push('1. 일경험(보상금) : '+wn(d.compTotal));
+    d.comp.forEach(function(r){
+      if(r.grp){ L.push(' ['+r.grp+']'); return; }
+      L.push('  - '+r.item+': '+r.calc+' = '+wn(r.amt));
+    });
+    L.push('');
+    L.push('2. 운영기관 운영비 : '+d.meta.adminCalc+' = '+wn(d.adminTotal));
+    L.push('  - 인건비(보수): '+wn(d.labor)+'  ('+pctTxt(c.laborRate)+')');
+    L.push('  - 운영비(일반수용비 등): '+wn(d.oper)+'  ※ 회계정산금 '+wn(d.audit)+' 포함');
+    L.push('  - 여비(국내여비): '+wn(d.trip));
+    L.push('  - 업무추진비(사업추진비): '+wn(d.biz));
+    if(c.eduOn){
+      L.push('');
+      L.push('3. 사전직무교육비 : '+wn(d.eduInst+d.eduYouth)+'  ('+d.eduHours+'시간 / '+d.eduDays+'일)');
+      L.push('  - 교육기관운영비: '+nf(U.edu.inst)+'원 * '+nf(d.n)+'명 * '+d.eduHours+'시간 = '+wn(d.eduInst));
+      L.push('    · 인건비 '+wn(d.eduLaborAmt)+' ('+pctTxt(c.eduLaborRate)+') / 강사비 재원 '+wn(d.eduOperAmt));
+      L.push('  - 청년직무교육수당: '+nf(U.edu.youth)+'원 * '+nf(d.n)+'명 * '+d.eduDays+'일('+d.eduHours+'시간) = '+wn(d.eduYouth));
+      L.push('');
+      L.push('4. 반별 강사비 (인건비 제외 운영비 전액 배정 기준)');
+      d.classes.forEach(function(x,i){
+        L.push('  - '+(i+1)+'반 '+nf(x.n)+'명: 시간당 '+wn(x.perHour)+' × '+d.eduHours+'시간 = '+wn(x.total));
+      });
+      L.push('  * 합계: '+d.classes.length+'개 반 / 배정 '+nf(d.assigned)+'명 / 총 강의시간 '+nf(d.teachHours)+'시간 / 강사비 '+wn(d.feeAssigned));
+      if(d.unassigned>0) L.push('  * 미배정 '+nf(d.unassigned)+'명 (강사비 '+wn(d.eduOperAmt-d.feeAssigned)+' 미산출)');
+    }
+    return L.join('\n');
+  }
+
+  function toCSV(){
+    var D=window.__data, list=D.list, c=D.cfg;
+    var rows=[['구분'].concat(list.map(function(d){return nf(d.n)+'명';}))];
+    var add=function(label,fn){ rows.push([label].concat(list.map(fn))); };
+    add('총 사업비 합계', function(d){return Math.round(d.grandTotal);});
+    add('총 사업비(기업지원금 제외)', function(d){return Math.round(d.grandExCompany);});
+    add('1인당 총사업비', function(d){return d.n?Math.round(d.grandTotal/d.n):0;});
+    add('유형', function(d){return d.meta.typeLabel;});
+    add('기간', function(d){return d.meta.periodLabel;});
+    if(c.type==='project') add('팀 수', function(d){return d.meta.teams;});
+    if(c.type==='intern'&&c.socialOn){ add('일반 인원',function(d){return d.meta.generalN;}); add('사회참여형 인원',function(d){return d.meta.socialN;}); }
+    add('일경험 보상금', function(d){return Math.round(d.compTotal);});
+    add('  기업지원금', function(d){return Math.round(d.companyTotal);});
+    add('운영기관 운영비', function(d){return Math.round(d.adminTotal);});
+    add('  인건비(110) 보수(01)', function(d){return d.labor;});
+    add('  운영비(210) 일반수용비 등', function(d){return d.oper;});
+    add('  여비(220) 국내여비', function(d){return d.trip;});
+    add('  업무추진비(240) 사업추진비', function(d){return d.biz;});
+    if(c.eduOn){
+      add('사전직무교육비', function(d){return d.eduInst+d.eduYouth;});
+      add('  교육기관 운영비', function(d){return d.eduInst;});
+      add('  청년 직무교육수당', function(d){return d.eduYouth;});
+      add('  강사비 재원(인건비 제외)', function(d){return d.eduOperAmt;});
+      add('  반 수', function(d){return d.classes.length;});
+      add('  총 강의시간', function(d){return d.teachHours;});
+      add('  평균 시간당 강사비', function(d){return Math.round(d.avgPerHour);});
+    }
+    add('회계정산금', function(d){return d.audit;});
+    return rows.map(function(r){ return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(','); }).join('\r\n');
+  }
+
+  var toastT;
+  function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('on');
+    clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('on');},1900); }
+
+  /* ── 반별 인원 조작 ───────────── */
+  function curN(){ var D=window.__data; return D.list[D.selected].n; }
+  function curRoster(){ var D=window.__data; return D.list[D.selected].roster.slice(); }
+  function saveRoster(arr){ rosters[curN()] = arr; }
+
+  function onRosterInput(inp){
+    var idx=+inp.getAttribute('data-idx');
+    var arr=curRoster(), n=curN();
+    var v=Math.max(0, Math.round(parseFloat(inp.value)||0));
+    var others=arr.reduce(function(s,x,i){return s+(i===idx?0:x);},0);
+    var clamped=false;
+    if(others+v>n){ v=Math.max(0,n-others); clamped=true; }
+    arr[idx]=v; saveRoster(arr); render();
+    var next=document.querySelector('.cls-n[data-idx="'+idx+'"]');
+    if(next){ next.focus(); var val=next.value; next.value=''; next.value=val; }
+    if(clamped) toast('반별 인원 합계는 신청인원 '+nf(n)+'명을 넘을 수 없습니다');
+  }
+
+  function syncVisibility(){
+    var type=document.querySelector('input[name=type]:checked').value;
+    $('rw-iw').classList.toggle('hidden', type!=='intern');
+    $('rw-pw').classList.toggle('hidden', type!=='project');
+    $('wrap-intern-only').classList.toggle('hidden', type!=='intern');
+    $('i-social').classList.toggle('hidden', !$('i-social-on').checked);
+    $('edu-toggle-wrap').classList.toggle('hidden', type==='project');
+  }
+  function addScenario(){
+    var v=Math.round(parseFloat($('add-n').value));
+    if(!v||v<1){ toast('1 이상의 인원을 입력하세요'); return; }
+    if(scenarios.length>=6){ toast('최대 6개까지 비교할 수 있습니다'); return; }
+    if(scenarios.indexOf(v)>=0){ toast('이미 추가된 인원입니다'); return; }
+    scenarios.push(v); scenarios.sort(function(a,b){return a-b;});
+    selected=scenarios.indexOf(v); $('add-n').value=''; render();
+  }
+  $('btn-add').addEventListener('click', addScenario);
+  $('add-n').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); addScenario(); } });
+
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(t.id==='btn-rest'){
+      var arr=curRoster(), n=curN(), sum=arr.reduce(function(s,x){return s+x;},0);
+      if(n-sum<=0){ toast('잔여 인원이 없습니다'); return; }
+      arr.push(n-sum); saveRoster(arr); render(); toast(nf(n-sum)+'명을 새 반으로 편성했습니다'); return;
+    }
+    if(t.id==='btn-addcls'){
+      var arr2=curRoster(), n2=curN(), sum2=arr2.reduce(function(s,x){return s+x;},0);
+      if(n2-sum2<=0){ toast('잔여 인원이 없습니다'); return; }
+      arr2.push(Math.min(cfg().classSize, n2-sum2)); saveRoster(arr2); render(); return;
+    }
+    if(t.id==='btn-autocls'){ delete rosters[curN()]; render(); toast('자동 분반으로 되돌렸습니다'); return; }
+    var del=t.closest?t.closest('[data-del]'):null;
+    if(del){ var a3=curRoster(); a3.splice(+del.getAttribute('data-del'),1); saveRoster(a3); render(); return; }
+    var rm=t.closest?t.closest('[data-rm]'):null;
+    if(rm){ scenarios.splice(+rm.getAttribute('data-rm'),1); if(selected>=scenarios.length) selected=Math.max(0,scenarios.length-1); render(); return; }
+    var sel=t.closest?t.closest('[data-sel]'):null;
+    if(sel){ selected=+sel.getAttribute('data-sel'); render(); return; }
+    var pre=t.closest?t.closest('[data-preset]'):null;
+    if(pre){ scenarios=pre.getAttribute('data-preset').split(',').map(Number); selected=Math.min(selected,scenarios.length-1); render(); }
+  });
+  document.addEventListener('input', function(e){
+    var t=e.target;
+    if(t.id==='add-n') return;
+    if(t.classList && t.classList.contains('cls-n')){ onRosterInput(t); return; }
+    syncVisibility(); render();
+  });
+  document.addEventListener('change', function(e){
+    var t=e.target;
+    if(t.id==='add-n'||(t.classList&&t.classList.contains('cls-n'))) return;
+    syncVisibility(); render();
+  });
+
+  $('btn-copy').addEventListener('click', function(){
+    var txt=toText();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){toast('산출내역서를 복사했습니다');},function(){fallbackCopy(txt);});
+    } else fallbackCopy(txt);
+  });
+  function fallbackCopy(txt){
+    var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('산출내역서를 복사했습니다'); }
+    catch(err){ toast('복사에 실패했습니다. 화면에서 직접 선택해 주세요'); }
+    document.body.removeChild(ta);
+  }
+  $('btn-csv').addEventListener('click', function(){
+    var blob=new Blob(['\uFEFF'+toCSV()],{type:'text/csv;charset=utf-8;'});
+    var url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download='일경험_예산비교_'+(window.__data.cfg.type==='intern'?'인턴형':'프로젝트형')+'.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},500);
+    toast('비교표 CSV를 내려받았습니다');
+  });
+  $('btn-print').addEventListener('click', function(){ window.print(); });
+  $('btn-reset').addEventListener('click', function(){
+    $('t-project').checked=true; scenarios=[50,100,200]; selected=1; rosters={};
+    $('i-w').value=8; $('p-w').value=8; $('i-stay').value=20;
+    $('i-social-on').checked=false; $('i-sp').value=10; $('i-sw').value=6;
+    ['r-labor','r-biz','r-trip','r-edu-labor','edu-hours'].forEach(function(id){$(id).value='';});
+    $('edu-on').checked=true; $('class-size').value=25;
+    syncVisibility(); render(); toast('초기값으로 되돌렸습니다');
+  });
+
+  /* ══════════ 엑셀 내보내기 ══════════ */
+  var BD={top:{style:'thin',color:{argb:'FF9AA9C2'}},left:{style:'thin',color:{argb:'FF9AA9C2'}},
+          bottom:{style:'thin',color:{argb:'FF9AA9C2'}},right:{style:'thin',color:{argb:'FF9AA9C2'}}};
+  var CL={hdr:'FFA6A6A6',auto:'FFD9D9D9',input:'FFE2EFDA',drop:'FFFFE699',redbg:'FFFDECEC',subhd:'FFEDF1F8'};
+  var FM={money:'_-"₩"* #,##0_-;\\-"₩"* #,##0_-;_-"₩"* "-"_-;_-@_-',
+          num:'_-* #,##0_-;\\-* #,##0_-;_-* "-"_-;_-@_-', pct:'0.0%'};
+  var BLUE='FF0033CC', RED='FFFF0000', GRAY='FF5C6880';
+
+  function X(ws,r,col,val,o){
+    o=o||{};
+    var cell=ws.getCell(r,col);
+    if(val!==undefined && val!==null) cell.value=val;
+    cell.font={name:'맑은 고딕',size:o.size||11,bold:!!o.bold,color:{argb:o.color||'FF000000'}};
+    if(o.fill) cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:o.fill}};
+    if(o.fmt) cell.numFmt=o.fmt;
+    if(!o.nb) cell.border=BD;
+    cell.alignment={horizontal:o.align||'center',vertical:'middle',wrapText:!!o.wrap};
+    return cell;
+  }
+  function F(formula,result){ return {formula:formula,result:result}; }
+  function colL(i){ var s=''; while(i>0){ var m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; }
+  function bandRow(ws,r,c1,c2,fill){ for(var i=c1;i<=c2;i++) X(ws,r,i,undefined,{fill:fill}); }
+  function sectionTitle(ws,r,txt){ X(ws,r,1,txt,{size:14,bold:true,align:'left',nb:true}); ws.getRow(r).height=24; }
+  function noteRow(ws,r,txt){ X(ws,r,1,txt,{size:10,align:'left',nb:true,color:GRAY}); }
+
+  function ensureXLSX(){
+    if(typeof ExcelJS==='undefined'){ toast('엑셀 모듈을 불러오지 못했습니다. 인터넷 연결 확인 후 새로고침하세요'); return false; }
+    if(!window.__data || !window.__data.list.length){ toast('비교할 인원을 먼저 추가하세요'); return false; }
+    return true;
+  }
+  function saveBook(wb, filename){
+    wb.xlsx.writeBuffer().then(function(buf){
+      var blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      var url=URL.createObjectURL(blob), a=document.createElement('a');
+      a.href=url; a.download=filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url);},800);
+      toast(filename+' 저장 완료');
+    }).catch(function(){ toast('엑셀 생성 중 오류가 발생했습니다'); });
+  }
+
+  /* ── ① 인원별 비교표 ── */
+  function compareBook(){
+    var D=window.__data, list=D.list, c=D.cfg, nc=list.length+1;
+    var wb=new ExcelJS.Workbook();
+    wb.creator='미래내일 일경험 예산편성 계산기';
+    var ws=wb.addWorksheet('인원별 예산비교',{
+      views:[{state:'frozen',xSplit:1,ySplit:5}],
+      pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    ws.getColumn(1).width=38;
+    list.forEach(function(_,i){ ws.getColumn(2+i).width=19; });
+
+    ws.mergeCells(1,1,1,nc);
+    X(ws,1,1,'2026년 미래내일 일경험 사업 인원별 예산 비교표',{size:16,bold:true,align:'left',nb:true});
+    ws.getRow(1).height=32;
+    ws.mergeCells(2,1,2,nc);
+    X(ws,2,1,list[0].meta.typeLabel+'  ·  '+list[0].meta.periodLabel+'  ·  인건비 '+pctTxt(c.laborRate)+
+      ' / 업무추진비 '+pctTxt(c.bizRate)+' / 여비 '+pctTxt(c.tripRate)+
+      (c.eduOn?'  ·  사전직무교육 '+c.eduHours+'시간('+list[0].eduDays+'일), 직무교육 인건비 '+pctTxt(c.eduLaborRate):'  ·  사전직무교육 위탁'),
+      {size:10,align:'left',nb:true,color:GRAY});
+    ws.mergeCells(3,1,3,nc);
+    X(ws,3,1,'생성 '+new Date().toLocaleString('ko-KR')+'  ·  근거: 공고 제2026-01호 단가기준(10~13p), 사업예산 편성가이드(14~18p)',
+      {size:9,align:'left',nb:true,color:GRAY});
+
+    X(ws,5,1,'구분',{bold:true,fill:CL.hdr,align:'center'});
+    list.forEach(function(d,i){ X(ws,5,2+i,nf(d.n)+'명',{bold:true,fill:CL.hdr}); });
+    ws.getRow(5).height=24;
+
+    var r=6;
+    function line(label,sub,fn,kind){
+      if(kind==='gap'){ r++; return; }
+      var lo={align:'left'}, vo={align:'right'};
+      if(kind==='total'){ lo.bold=vo.bold=true; lo.color=vo.color=RED; lo.fill=vo.fill=CL.redbg; lo.size=vo.size=12; }
+      else if(kind==='totex'){ lo.bold=vo.bold=true; lo.fill=vo.fill=CL.redbg; }
+      else if(kind==='main'){ lo.bold=vo.bold=true; lo.fill=vo.fill=CL.subhd; }
+      else if(kind==='sub'){ lo.color=vo.color=GRAY; }
+      X(ws,r,1,label+(sub?'  ('+sub+')':''),lo);
+      list.forEach(function(d,i){
+        var v=fn(d), oo={align:'right',bold:vo.bold,color:vo.color,fill:vo.fill,size:vo.size};
+        if(typeof v==='number') oo.fmt=FM.money;
+        X(ws,r,2+i,v,oo);
+      });
+      if(kind==='total') ws.getRow(r).height=22;
+      r++;
+    }
+    line('총 사업비 합계', c.eduOn?'보상금 + 운영기관 운영비 + 사전직무교육비':'보상금 + 운영기관 운영비',
+      function(d){return d.grandTotal;},'total');
+    line('총 사업비 (기업지원금 제외)','참여기업 지급분 차감',function(d){return d.grandExCompany;},'totex');
+    line('1인당 총사업비',null,function(d){return d.n?Math.round(d.grandTotal/d.n):0;},'sub');
+    line(null,null,null,'gap');
+    line('목표 인원',null,function(d){return nf(d.n)+'명';},'sub');
+    if(c.type==='project') line('팀 수','1팀 4명',function(d){return nf(d.meta.teams)+'개팀';},'sub');
+    else if(c.socialOn){
+      line('일반 인원',null,function(d){return nf(d.meta.generalN)+'명';},'sub');
+      line('사회참여형 인원',null,function(d){return nf(d.meta.socialN)+'명';},'sub');
+    }
+    line('일경험 보상금','보전금(310) 보상금(01)',function(d){return d.compTotal;},'main');
+    line('└ 기업지원금',null,function(d){return d.companyTotal;},'sub');
+    line('운영기관 운영비','인당 '+(c.type==='project'?'70만원':(c.socialOn?'일반 70만 / 특화 80만원':'70만원')),
+      function(d){return d.adminTotal;},'main');
+    line('└ 인건비(110) 보수(01)',pctTxt(c.laborRate),function(d){return d.labor;},'sub');
+    line('└ 운영비(210) 일반수용비 등',null,function(d){return d.oper;},'sub');
+    line('└ 여비(220) 국내여비',null,function(d){return d.trip;},'sub');
+    line('└ 업무추진비(240) 사업추진비',null,function(d){return d.biz;},'sub');
+    if(c.eduOn){
+      line('사전직무교육비',c.eduHours+'시간 · '+list[0].eduDays+'일',function(d){return d.eduInst+d.eduYouth;},'main');
+      line('└ 교육기관 운영비',null,function(d){return d.eduInst;},'sub');
+      line('└ 청년 직무교육수당',null,function(d){return d.eduYouth;},'sub');
+      line('└ 강사비 재원','인건비 '+pctTxt(c.eduLaborRate)+' 차감 후 전액',function(d){return d.eduOperAmt;},'sub');
+      line('└ 반 수 / 총 강의시간',null,function(d){return d.classes.length+'개 반 / '+nf(d.teachHours)+'시간';},'sub');
+      line('└ 평균 시간당 강사비',null,function(d){return Math.round(d.avgPerHour);},'sub');
+    }
+    line('회계정산금','운영기관 사업비 구간별 정액',function(d){return d.audit;},'sub');
+    line('회계정산금 산정 기준액',null,function(d){return d.auditBase;},'sub');
+    line('최소 신청물량(50명) 충족',null,function(d){return d.n>=50?'충족':'미달';},'sub');
+
+    r++;
+    ws.mergeCells(r,1,r,nc);
+    X(ws,r,1,'※ 인건비 70%·업무추진비 5% 상한은 운영기관 운영비를 기준으로 산정. 회계정산금은 운영비(210) 일반수용비(01)에 편성. 프로젝트형은 팀지원비가 회계정산금 구간 산정에 포함됨.',
+      {size:9,align:'left',nb:true,color:GRAY});
+    return wb;
+  }
+
+  /* ── ② 공식 양식 예산산출서 ── */
+  function adminRows(d,c){
+    var out=[];
+    out.push(['[110]인건비','[01]보수','전담·겸직 인력 보수','운영기관 운영비 x '+pctTxt(c.laborRate)+' (인력별 급여 x 참여율 x 참여개월 세부작성 필요)',d.labor,'70%이내 편성']);
+    out.push(['[210]운영비','[01]일반수용비','회계정산 수수료',nf(d.audit/1000)+'천원('+d.auditTxt+' 구간) x 1회',d.audit,'']);
+    var rest=d.oper-d.audit;
+    if(rest>0) out.push(['[210]운영비','[01]일반수용비','사업운영·모집홍보 등','사무용품·인쇄·홍보물·회의비·공공요금·임차료 등 세부작성 필요',rest,'']);
+    else if(rest<0) out.push(['[210]운영비','[01]일반수용비','※ 운영비 부족','회계정산금 편성액이 운영비 잔액을 초과합니다. 인건비·여비 비율 조정 필요',rest,'']);
+    if(d.trip>0) out.push(['[220]여비','[01]국내여비','기업·기관 방문 출장여비','운영기관 운영비 x '+pctTxt(c.tripRate),d.trip,'']);
+    if(d.biz>0) out.push(['[240]업무추진비','[01]사업추진비','참여기업 간담회 등','운영기관 운영비 x '+pctTxt(c.bizRate)+' (1인 3만원 이내)',d.biz,'업무추진비 합계 5%이내 편성']);
+    return out;
+  }
+
+  function ilgyeongheomSheet(wb,d,c){
+    var isP=(c.type==='project');
+    var AMT=isP?7:8, BASE=isP?8:9, NOTE=isP?9:10;   // 보상금 블록 금액/기준금액/비고 열
+    var name=(isP?'프로젝트형':'인턴형')+' 예산산출(일경험) '+nf(d.n)+'명';
+    var ws=wb.addWorksheet(name.slice(0,31),{pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    [26,17,15,15,20,30,17,17,18,16].forEach(function(w,i){ ws.getColumn(i+1).width=w; });
+
+    X(ws,1,1,'미래내일 일경험 지원사업 운영기관 예산산출서('+(isP?'프로젝트형':'인턴형')+')',{size:18,bold:true,align:'left',nb:true});
+    ws.getRow(1).height=34;
+    X(ws,2,1,'※ 연두색 셀은 기관에서 확인·수정할 입력값, 회색 셀은 자동 산출값입니다. 본 파일은 예산편성 계산기가 생성한 초안으로 공고문 양식에 옮겨 제출하십시오.',
+      {size:9,align:'left',nb:true,color:GRAY});
+
+    sectionTitle(ws,4,'1. 프로그램 기본 정보 입력');
+    X(ws,5,1,'구분',{bold:true,fill:CL.hdr}); X(ws,5,2,'일반',{bold:true,fill:CL.hdr}); X(ws,5,4,'사회참여형',{bold:true,fill:CL.hdr});
+    X(ws,6,1,'- 운영 기관명',{align:'left',bold:true}); ws.mergeCells(6,2,6,5); X(ws,6,2,'기관명',{fill:CL.input,color:BLUE});
+    X(ws,7,1,'- 지원유형',{align:'left',bold:true}); ws.mergeCells(7,2,7,5); X(ws,7,2,isP?'프로젝트형':'인턴형',{fill:CL.drop,color:BLUE});
+    X(ws,8,1,'- 프로그램명',{align:'left',bold:true}); ws.mergeCells(8,2,8,5); X(ws,8,2,'미래내일 일경험 지원 프로그램',{fill:CL.input,color:BLUE});
+
+    var P=d.meta.parts, gN, sN;
+    if(isP){
+      gN=d.n; sN=0;
+      X(ws,9,1,'- 일경험 기간(평균)',{align:'left',bold:true});
+      X(ws,9,2,P.months,{fill:CL.input,color:BLUE,fmt:'General" 개월"'});
+      X(ws,9,4,0,{fill:CL.input,color:BLUE,fmt:'General" 개월"'});
+      X(ws,9,6,P.weeks,{fill:CL.input,color:BLUE,fmt:'General" 주"'});
+      X(ws,10,1,'- 목표인원',{align:'left',bold:true});
+      X(ws,10,2,gN,{fill:CL.input,color:BLUE,fmt:'General" 명"'});
+      X(ws,10,4,sN,{fill:CL.input,color:BLUE,fmt:'General" 명"'});
+      X(ws,11,1,'- 팀',{align:'left',bold:true});
+      X(ws,11,2,F('ROUNDUP(B10/4,0)',P.teams),{fill:CL.auto,fmt:'General" 팀"'});
+      X(ws,11,4,F('ROUNDUP(D10/4,0)',0),{fill:CL.auto,fmt:'General" 팀"'});
+    } else {
+      gN=P.general.n; sN=P.social.n;
+      X(ws,9,1,'- 일경험 기간(평균)',{align:'left',bold:true});
+      X(ws,9,2,P.general.w,{fill:CL.input,color:BLUE,fmt:'General" 주"'});
+      X(ws,9,4,P.social.w,{fill:CL.input,color:BLUE,fmt:'General" 주"'});
+      X(ws,10,1,'- 일경험 시간(평균)',{align:'left',bold:true});
+      X(ws,10,2,25,{fill:CL.input,color:BLUE,fmt:'General" 시간"'});
+      X(ws,10,4,25,{fill:CL.input,color:BLUE,fmt:'General" 시간"'});
+      X(ws,11,1,'- 목표인원',{align:'left',bold:true});
+      X(ws,11,2,gN,{fill:CL.input,color:BLUE,fmt:'General" 명"'});
+      X(ws,11,4,sN,{fill:CL.input,color:BLUE,fmt:'General" 명"'});
+    }
+
+    sectionTitle(ws,13,'2. 운영기관 사업예산 산출 기준');
+    noteRow(ws,14,'- 운영기관은 하기 산출표를 통해 기관이 지원받을 수 있는 총 사업예산 산출');
+    var uh=16;
+    ['구분','지급대상','명칭','지급기준(인원)','지급기준(기간)','지원금액(일반)','지원금액(사회참여형)'].forEach(function(t,i){
+      X(ws,uh,i+1,t,{bold:true,fill:CL.hdr,wrap:true});
+    });
+    var unitRows = isP ? [
+      ['일경험(보상금)','기업','지원금','1인','4주','50,000원','동일'],
+      ['','멘토','수당','1인','1주','37,500원','동일'],
+      ['','청년','수당','1인','4주','400,000원','동일'],
+      ['','청년','팀지원비','1팀(4인)','4주','900,000원','동일'],
+      ['운영기관','운영기관','운영비','1인','-','700,000원','동일'],
+      ['직무교육','교육기관','운영비','1인','1시간','10,000원','동일'],
+      ['','청년','수당','1인','1일','10,000원','동일']
+    ] : [
+      ['일경험(보상금)','기업','지원금','1인','1주','50,000원','100,000원'],
+      ['','멘토','수당','1인(멘토)','1주','37,500원','75,000원'],
+      ['','청년','수당','1인','1주','375,000원','375,000원'],
+      ['','청년','체류지원비','1인','1주','50,000원','50,000원'],
+      ['운영기관','운영기관','운영비','1인','-','700,000원','800,000원'],
+      ['직무교육','교육기관','운영비','1인','1시간','10,000원','10,000원'],
+      ['','청년','수당','1인','1일','10,000원','10,000원']
+    ];
+    unitRows.forEach(function(row,ri){ row.forEach(function(v,ci){ X(ws,uh+1+ri,ci+1,v,{size:10}); }); });
+
+    var R=25;
+    X(ws,24,1,'- '+(isP?'프로젝트형':'인턴형')+' 운영기관 지원예산 기준 금액',{align:'left',bold:true,nb:true});
+    X(ws,R,1,'구분',{bold:true,fill:CL.hdr}); X(ws,R,2,'운영기관 운영비',{bold:true,fill:CL.hdr});
+    ws.mergeCells(R,3,R,7); X(ws,R,3,'보상금',{bold:true,fill:CL.hdr}); X(ws,R,8,'합계',{bold:true,fill:CL.hdr});
+    var b3=isP?'팀지원비':'체류지원비';
+    ['기업지원금','멘토수당',b3,'청년지원금','소계'].forEach(function(t,i){ X(ws,R+1,3+i,t,{bold:true,fill:CL.hdr,size:10}); });
+    X(ws,R+1,1,undefined,{fill:CL.hdr}); X(ws,R+1,2,undefined,{fill:CL.hdr}); X(ws,R+1,8,undefined,{fill:CL.hdr});
+
+    var gp=isP?P:P.general, sp=isP?null:P.social;
+    var gSub=isP?(gp.company+gp.mentor+gp.team+gp.youth):(gp.company+gp.mentor+gp.stay+gp.youth);
+    var sSub=sp?(sp.company+sp.mentor+sp.stay+sp.youth):0;
+    var sAdmin=sp?sp.admin:0;
+    var vals=[
+      {lab:'합계', adm:gp.admin+sAdmin, a:gp.company+(sp?sp.company:0), b:gp.mentor+(sp?sp.mentor:0),
+       cc:isP?gp.team:(gp.stay+(sp?sp.stay:0)), dd:gp.youth+(sp?sp.youth:0), sub:gSub+sSub},
+      {lab:'일반', adm:gp.admin, a:gp.company, b:gp.mentor, cc:isP?gp.team:gp.stay, dd:gp.youth, sub:gSub},
+      {lab:'사회참여형', adm:sAdmin, a:sp?sp.company:0, b:sp?sp.mentor:0, cc:sp?sp.stay:0, dd:sp?sp.youth:0, sub:sSub}
+    ];
+    var AB=AMT; // 보상금 상세 금액 열
+    vals.forEach(function(v,i){
+      var rr=R+2+i, isSum=(i===0), off=(i===0)?null:(i===1?0:4);
+      X(ws,rr,1,v.lab,{bold:true,fill:isSum?CL.auto:CL.subhd});
+      if(isSum){
+        [2,3,4,5,6,7,8].forEach(function(cc2){
+          var L=colL(cc2), res=[v.adm,v.a,v.b,v.cc,v.dd,v.sub,v.adm+v.sub][cc2-2];
+          X(ws,rr,cc2,F('SUM('+L+(R+3)+':'+L+(R+4)+')',res),{bold:true,fill:CL.auto,fmt:FM.num,color:cc2===2?RED:'FF000000'});
+        });
+      } else {
+        var base=34+off, unitAdmin=(i===1)?700000:(isP?700000:800000);
+        var srcCell=(i===1)?'B10':'D10';
+        if(!isP) srcCell=(i===1)?'B11':'D11';
+        X(ws,rr,2,F(unitAdmin+'*'+srcCell,v.adm),{fmt:FM.num});
+        [0,1,2,3].forEach(function(k){ X(ws,rr,3+k,F(colL(AB)+(base+k),[v.a,v.b,v.cc,v.dd][k]),{fmt:FM.num}); });
+        X(ws,rr,7,F('SUM(C'+rr+':F'+rr+')',v.sub),{fmt:FM.num,bold:true});
+        X(ws,rr,8,F('SUM(B'+rr+',G'+rr+')',v.adm+v.sub),{fmt:FM.num,bold:true});
+      }
+    });
+
+    sectionTitle(ws,31,'3. 보상금(청년, 기업)');
+    var H=32;
+    X(ws,H,1,'구분',{bold:true,fill:CL.hdr}); X(ws,H,2,'구분',{bold:true,fill:CL.hdr});
+    X(ws,H,3,'비목',{bold:true,fill:CL.hdr}); X(ws,H,4,'세목',{bold:true,fill:CL.hdr});
+    X(ws,H,5,'세부항목',{bold:true,fill:CL.hdr}); X(ws,H,6,'세부산출내역',{bold:true,fill:CL.hdr});
+    X(ws,H,AMT,'금액',{bold:true,fill:CL.hdr}); X(ws,H,BASE,'기준금액',{bold:true,fill:CL.hdr}); X(ws,H,NOTE,'비고',{bold:true,fill:CL.hdr});
+    if(!isP) ws.mergeCells(H,6,H,7);
+    ws.mergeCells(H+1,1,H+1,isP?6:7);
+    X(ws,H+1,1,'보상금(청년, 멘토, 기업지원금) 합계',{bold:true,fill:CL.auto,align:'center'});
+    X(ws,H+1,AMT,F('SUM('+colL(AMT)+(H+2)+':'+colL(AMT)+(H+9)+')',d.compTotal),{bold:true,fill:CL.auto,fmt:FM.money,color:RED});
+    X(ws,H+1,BASE,F('SUM('+colL(BASE)+(H+2)+':'+colL(BASE)+(H+9)+')',d.compTotal),{bold:true,fill:CL.auto,fmt:FM.money});
+    X(ws,H+1,NOTE,F('IF('+colL(AMT)+(H+1)+'='+colL(7)+(R+2)+',"정상","확인 필요")','정상'),{bold:true,fill:CL.auto});
+
+    var itemsG, itemsS;
+    if(isP){
+      itemsG=[
+        ['기업지원금','50천원 x '+nf(gN)+'명 x '+P.months+'개월','50000*B10*B9',P.company,'참여기업'],
+        ['멘토수당','37.5천원 x '+nf(gN)+'명 x '+P.weeks+'주','37500*B10*F9',P.mentor,'참여기업의 멘토'],
+        ['팀지원비','900천원 x '+nf(P.teams)+'팀 x '+P.months+'개월','900000*B11*B9',P.team,'참여청년(팀)'],
+        ['청년지원금','400천원 x '+nf(gN)+'명 x '+P.months+'개월','400000*B10*B9',P.youth,'참여청년']
+      ];
+      itemsS=[['기업지원금','-','50000*D10*D9',0,'참여기업'],['멘토수당','-','37500*D10*F9',0,'참여기업의 멘토'],
+              ['팀지원비','-','900000*D11*D9',0,'참여청년(팀)'],['청년지원금','-','400000*D10*D9',0,'참여청년']];
+    } else {
+      var g=P.general, s=P.social, sr=Math.round(c.stayRate*100);
+      itemsG=[
+        ['기업지원금','50천원 X '+nf(g.n)+'명 X '+g.w+'주','50000*B11*B9',g.company,'참여기업'],
+        ['멘토수당','37.5천원 X '+nf(g.n)+'명 X '+g.w+'주','37500*B11*B9',g.mentor,'참여기업의 멘토'],
+        ['체류지원비','50천원 X '+nf(g.n)+'명 X '+g.w+'주 X '+sr+'%','50000*B11*B9*'+sr+'%',g.stay,'참여청년 중 대상자'],
+        ['청년지원금(주 25시간)','375천원 X '+nf(g.n)+'명 X '+g.w+'주','375000*B11*B9',g.youth,'참여청년']
+      ];
+      itemsS=[
+        ['기업지원금','100천원 X '+nf(s.n)+'명 X '+s.w+'주','100000*D11*D9',s.company,'참여기업'],
+        ['멘토수당','75천원 X '+nf(s.n)+'명 X '+s.w+'주','75000*D11*D9',s.mentor,'참여기업의 멘토'],
+        ['체류지원비','50천원 X '+nf(s.n)+'명 X '+s.w+'주 X '+sr+'%','50000*D11*D9*'+sr+'%',s.stay,'참여청년 중 대상자'],
+        ['청년지원금(주 25시간)','15천원 X 25시간 X '+nf(s.n)+'명 X '+s.w+'주','15000*D10*D11*D9',s.youth,'참여청년']
+      ];
+    }
+    [[itemsG,H+2,'일반'],[itemsS,H+6,'사회참여형']].forEach(function(blk){
+      var arr=blk[0], st=blk[1], lab=blk[2];
+      ws.mergeCells(st,1,st+3,1); X(ws,st,1,lab,{bold:true,fill:CL.subhd});
+      ws.mergeCells(st,2,st+3,2); X(ws,st,2,'보상금',{fill:CL.subhd});
+      ws.mergeCells(st,3,st+3,3); X(ws,st,3,'[310]보전금',{fill:CL.subhd});
+      ws.mergeCells(st,4,st+3,4); X(ws,st,4,'[01]보상금',{fill:CL.subhd});
+      arr.forEach(function(it,i){
+        X(ws,st+i,5,it[0],{align:'left',size:10});
+        if(!isP) ws.mergeCells(st+i,6,st+i,7);
+        X(ws,st+i,6,it[1],{align:'left',size:10,color:BLUE,wrap:true});
+        X(ws,st+i,AMT,F(it[2],it[3]),{fmt:FM.money});
+        X(ws,st+i,BASE,F(colL(3+i)+(R+(lab==='일반'?3:4)),it[3]),{fmt:FM.money,fill:CL.auto});
+        X(ws,st+i,NOTE,it[4],{size:10});
+      });
+    });
+
+    sectionTitle(ws,43,'4. 운영기관 운영비');
+    noteRow(ws,44,'- 하기 세부내역의 모든 항목은 운영기관이 지원받는 예산 한도 내에서 구체적으로 작성');
+    noteRow(ws,45,'※ 홍보비, 용역비 등 2천만원 초과되는 예산항목의 계약 건은 조달청 나라장터(국가종합전자조달) 활용 필수');
+    var A0=46;
+    ['구분','비목','세목','편성내용','세부산출내역'].forEach(function(t,i){ X(ws,A0,i+1,t,{bold:true,fill:CL.hdr}); });
+    X(ws,A0,7,'금액',{bold:true,fill:CL.hdr}); X(ws,A0,8,'비율',{bold:true,fill:CL.hdr});
+    X(ws,A0,9,'편성기준',{bold:true,fill:CL.hdr}); X(ws,A0,10,'비고',{bold:true,fill:CL.hdr});
+    X(ws,A0,6,undefined,{fill:CL.hdr});
+    ws.mergeCells(A0+1,1,A0+1,6);
+    X(ws,A0+1,1,'운영기관 운영비 계',{bold:true,fill:CL.auto});
+    X(ws,A0+1,7,F('SUM(G'+(A0+2)+':G65)',d.adminTotal),{bold:true,fill:CL.auto,fmt:FM.money,color:RED});
+    X(ws,A0+1,8,F('SUM(H'+(A0+2)+':H65)',1),{bold:true,fill:CL.auto,fmt:FM.pct});
+    X(ws,A0+1,10,F('IFERROR(IF(G'+(A0+1)+'>B'+(R+3)+',"운영비기준금액 초과","정상"),"오류")','정상'),{bold:true,fill:CL.auto});
+    var items=adminRows(d,c), sr0=A0+2;
+    for(var i=0;i<18;i++){
+      var rr=sr0+i, it=items[i];
+      if(i===0){ ws.mergeCells(rr,1,sr0+17,1); X(ws,rr,1,'운영기관 운영비',{bold:true,fill:CL.subhd}); }
+      else X(ws,rr,1,undefined,{fill:CL.subhd});
+      if(it){
+        X(ws,rr,2,it[0],{bold:true,size:10}); X(ws,rr,3,it[1],{bold:true,size:10});
+        X(ws,rr,4,it[2],{align:'left',size:10,color:BLUE});
+        ws.mergeCells(rr,5,rr,6); X(ws,rr,5,it[3],{align:'left',size:10,color:BLUE,wrap:true});
+        X(ws,rr,7,it[4],{fmt:FM.money,color:BLUE,bold:true});
+        X(ws,rr,8,F('G'+rr+'/$G$'+(A0+1), d.adminTotal? it[4]/d.adminTotal:0),{fmt:FM.pct});
+        X(ws,rr,9,it[5],{size:9,color:GRAY});
+        X(ws,rr,10,undefined,{});
+      } else {
+        [2,3,4,7,9,10].forEach(function(cc){ X(ws,rr,cc,undefined,{fill:CL.input}); });
+        ws.mergeCells(rr,5,rr,6); X(ws,rr,5,undefined,{fill:CL.input});
+        X(ws,rr,8,undefined,{fmt:FM.pct,fill:CL.input});
+      }
+      ws.getRow(rr).height=20;
+    }
+
+    sectionTitle(ws,67,'5. 예산 총괄');
+    var T=68;
+    X(ws,T,1,'구분',{bold:true,fill:CL.hdr}); ws.mergeCells(T,2,T,6); X(ws,T,2,'항목',{bold:true,fill:CL.hdr});
+    X(ws,T,7,'금액',{bold:true,fill:CL.hdr}); X(ws,T,8,'비율',{bold:true,fill:CL.hdr});
+    X(ws,T,9,'편성기준',{bold:true,fill:CL.hdr}); X(ws,T,10,'비고',{bold:true,fill:CL.hdr});
+    ws.mergeCells(T+1,1,T+1,6);
+    X(ws,T+1,1,'총사업비 계 (보상금 + 운영기관 운영비)',{bold:true,fill:CL.redbg,color:RED,size:12});
+    X(ws,T+1,7,F('G'+(T+2)+'+G'+(T+3), d.compTotal+d.adminTotal),{bold:true,fill:CL.redbg,color:RED,fmt:FM.money,size:12});
+    X(ws,T+1,8,undefined,{fill:CL.redbg}); X(ws,T+1,9,undefined,{fill:CL.redbg});
+    X(ws,T+1,10,'정상',{bold:true,fill:CL.redbg,color:RED});
+    ws.getRow(T+1).height=24;
+    ws.mergeCells(T+2,1,T+7,1); X(ws,T+2,1,'전체예산',{bold:true,fill:CL.subhd});
+    var tot=[['보상금(청년, 멘토, 기업지원금) 계',d.compTotal,'',''],
+             ['운영기관 운영비 계',d.adminTotal,'',''],
+             ['[110]인건비',d.labor,'70%이내 편성',c.laborRate>0.7?'선정 비율 초과':''],
+             ['[210]운영비',d.oper,'',''],['[220]여비',d.trip,'',''],
+             ['[240]업무추진비',d.biz,'5%이내 편성',c.bizRate>0.05?'선정 비율 초과':'']];
+    tot.forEach(function(t,i){
+      var rr=T+2+i;
+      ws.mergeCells(rr,2,rr,6); X(ws,rr,2,t[0],{align:'left',bold:i<2});
+      if(i===0) X(ws,rr,7,F(colL(AMT)+(H+1),t[1]),{fmt:FM.money,bold:true});
+      else if(i===1) X(ws,rr,7,F('G'+(A0+1),t[1]),{fmt:FM.money,bold:true});
+      else X(ws,rr,7,F('SUMIF($B$'+sr0+':$B$65,B'+rr+',$G$'+sr0+':$G$65)',t[1]),{fmt:FM.money});
+      X(ws,rr,8, i<2? (i===1?F('G'+rr+'/G'+rr,1):undefined) : F('G'+rr+'/$G$'+(T+3), d.adminTotal?t[1]/d.adminTotal:0), {fmt:FM.pct});
+      X(ws,rr,9,t[2],{size:9,color:GRAY}); X(ws,rr,10,t[3],{size:9,color:RED,bold:true});
+      if(i>0) X(ws,rr,1,undefined,{fill:CL.subhd});
+    });
+    noteRow(ws,T+8,'※ 비목 및 산출내역, 비용 등은 신청기관에서 자율편성하되 심사 시 조정될 수 있음');
+    if(c.eduOn) noteRow(ws,T+9,'※ 사전직무교육비 '+wn(d.eduInst+d.eduYouth)+'은 별도 시트(사전직무교육 예산산출서)에 편성되어 있으며, 총 사업비 합계는 '+wn(d.grandTotal)+'입니다.');
+    return ws;
+  }
+
+  function eduSheet(wb,d,c){
+    var isP=(c.type==='project');
+    var name=(isP?'프로젝트형':'인턴형')+' 예산산출(직무교육) '+nf(d.n)+'명';
+    var ws=wb.addWorksheet(name.slice(0,31),{pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    [26,17,15,15,22,30,17,15,20].forEach(function(w,i){ ws.getColumn(i+1).width=w; });
+
+    X(ws,1,1,'미래내일 일경험 지원사업 운영기관 사전직무교육 예산산출서('+(isP?'프로젝트형':'인턴형')+')',{size:18,bold:true,align:'left',nb:true});
+    ws.getRow(1).height=34;
+    X(ws,2,1,'※ 연두색 셀은 기관에서 확인·수정할 입력값, 회색 셀은 자동 산출값입니다.',{size:9,align:'left',nb:true,color:GRAY});
+
+    sectionTitle(ws,4,'1. 프로그램 기본 정보 입력');
+    X(ws,5,1,'- 운영 기관명',{align:'left',bold:true}); ws.mergeCells(5,2,5,5); X(ws,5,2,'기관명',{fill:CL.input,color:BLUE});
+    X(ws,6,1,'- 지원유형',{align:'left',bold:true}); ws.mergeCells(6,2,6,5); X(ws,6,2,isP?'프로젝트형':'인턴형',{fill:CL.drop,color:BLUE});
+    X(ws,7,1,'- 교육운영방식',{align:'left',bold:true}); ws.mergeCells(7,2,7,5); X(ws,7,2,'자체운영 / 컨소시엄',{fill:CL.drop,color:BLUE});
+    X(ws,7,6,'교육기관명',{bold:true}); X(ws,7,7,'기관명',{fill:CL.input,color:BLUE});
+    X(ws,8,1,'- 프로그램명',{align:'left',bold:true}); ws.mergeCells(8,2,8,5); X(ws,8,2,'미래내일 일경험 지원 프로그램',{fill:CL.input,color:BLUE});
+    X(ws,8,6,'직무분야',{bold:true}); X(ws,8,7,'사무행정',{fill:CL.drop,color:BLUE});
+    X(ws,9,1,'- 직무교육시간',{align:'left',bold:true}); X(ws,9,2,d.eduHours,{fill:CL.input,color:BLUE,fmt:'General" 시간"'});
+    X(ws,9,6,'교육일수',{bold:true}); X(ws,9,7,d.eduDays,{fill:CL.input,color:BLUE,fmt:'General" 일"'});
+    X(ws,10,1,'- 목표인원',{align:'left',bold:true}); X(ws,10,2,d.n,{fill:CL.input,color:BLUE,fmt:'General" 명"'});
+
+    sectionTitle(ws,12,'2. 직무교육비 산출 기준');
+    noteRow(ws,13,'- 사전직무교육비 편성 기준 금액은 아래 표를 참고하여 산출');
+    ['지급대상','성격','지급기준(인원)','지급기준(기간)','지원금액(원)','산출금액(원)'].forEach(function(t,i){
+      X(ws,14,i+1,t,{bold:true,fill:CL.hdr,wrap:true});
+    });
+    X(ws,15,1,'교육기관',{}); X(ws,15,2,'운영비',{}); X(ws,15,3,1,{}); X(ws,15,4,1,{});
+    X(ws,15,5,10000,{fmt:FM.num}); X(ws,15,6,F('E15*B9*B10',d.eduInst),{fmt:FM.money,fill:CL.auto,bold:true});
+    X(ws,16,1,'참여청년',{}); X(ws,16,2,'참여수당',{}); X(ws,16,3,1,{}); X(ws,16,4,1,{});
+    X(ws,16,5,10000,{fmt:FM.num}); X(ws,16,6,F('E16*B10*G9',d.eduYouth),{fmt:FM.money,fill:CL.auto,bold:true});
+    ws.mergeCells(17,1,17,5); X(ws,17,1,'합계',{bold:true,fill:CL.auto});
+    X(ws,17,6,F('SUM(F15:F16)',d.eduInst+d.eduYouth),{bold:true,fill:CL.auto,fmt:FM.money,color:RED});
+
+    sectionTitle(ws,19,'3. 직무교육비 세부 내역');
+    noteRow(ws,20,'- 강사비는 교육기관 운영비에서 인건비를 제외한 잔액 전액을 배정한 기준이며, 반별 인원에 비례하여 산출됨');
+    noteRow(ws,21,'※ 사업계획서 내 참여인력(인건비 지원여부 무관)에게는 강사료·원고료 지급 불가');
+    var Hd=22;
+    ['구분','비목','세목','편성내용','세부산출내역'].forEach(function(t,i){ X(ws,Hd,i+1,t,{bold:true,fill:CL.hdr}); });
+    X(ws,Hd,6,undefined,{fill:CL.hdr});
+    X(ws,Hd,7,'금액',{bold:true,fill:CL.hdr}); X(ws,Hd,8,'비율',{bold:true,fill:CL.hdr}); X(ws,Hd,9,'편성기준',{bold:true,fill:CL.hdr});
+
+    var rows=[];
+    if(d.eduLaborAmt>0) rows.push(['[110]인건비','[01]보수','교육 운영·담당 인력 보수','교육기관 운영비 x '+pctTxt(c.eduLaborRate)+' (인력별 세부작성 필요)',d.eduLaborAmt,'70%이내 편성']);
+    d.classes.forEach(function(x,i){
+      rows.push(['[210]운영비','[01]일반수용비','외부강사료 ('+(i+1)+'반)',
+        nf(x.perHour)+'원 x '+d.eduHours+'시간 x 1개 반 ('+nf(x.n)+'명)',x.total,'외부강사 기준 편성']);
+    });
+    var restFee=d.eduOperAmt-d.feeAssigned;
+    if(restFee>0.5) rows.push(['[210]운영비','[01]일반수용비','강사비 미배정 잔액',
+      '반 미배정 인원 '+nf(d.unassigned)+'명분 · 교재비·임차료 등으로 편성 가능',restFee,'']);
+    var st=Hd+2, endRow=st+Math.max(rows.length,8)-1;
+    ws.mergeCells(Hd+1,1,Hd+1,6);
+    X(ws,Hd+1,1,'교육기관 운영비 계',{bold:true,fill:CL.auto});
+    X(ws,Hd+1,7,F('SUM(G'+st+':G'+endRow+')',d.eduInst),{bold:true,fill:CL.auto,fmt:FM.money,color:RED});
+    X(ws,Hd+1,8,F('SUM(H'+st+':H'+endRow+')',1),{bold:true,fill:CL.auto,fmt:FM.pct});
+    X(ws,Hd+1,9,F('IFERROR(IF(G'+(Hd+1)+'>F15,"기준금액 초과","정상"),"오류")','정상'),{bold:true,fill:CL.auto});
+    for(var i=0;i<Math.max(rows.length,8);i++){
+      var rr=st+i, it=rows[i];
+      if(i===0){ ws.mergeCells(rr,1,endRow,1); X(ws,rr,1,'교육기관 운영비',{bold:true,fill:CL.subhd}); }
+      else X(ws,rr,1,undefined,{fill:CL.subhd});
+      if(it){
+        X(ws,rr,2,it[0],{bold:true,size:10}); X(ws,rr,3,it[1],{bold:true,size:10});
+        X(ws,rr,4,it[2],{align:'left',size:10,color:BLUE});
+        ws.mergeCells(rr,5,rr,6); X(ws,rr,5,it[3],{align:'left',size:10,color:BLUE,wrap:true});
+        X(ws,rr,7,it[4],{fmt:FM.money,color:BLUE,bold:true});
+        X(ws,rr,8,F('G'+rr+'/$G$'+(Hd+1), d.eduInst? it[4]/d.eduInst:0),{fmt:FM.pct});
+        X(ws,rr,9,it[5],{size:9,color:GRAY});
+      } else {
+        [2,3,4,7,9].forEach(function(cc){ X(ws,rr,cc,undefined,{fill:CL.input}); });
+        ws.mergeCells(rr,5,rr,6); X(ws,rr,5,undefined,{fill:CL.input});
+        X(ws,rr,8,undefined,{fmt:FM.pct,fill:CL.input});
+      }
+      ws.getRow(rr).height=20;
+    }
+    var P1=endRow+1;
+    ws.mergeCells(P1,1,P1,6); X(ws,P1,1,'참여자 수당 계',{bold:true,fill:CL.auto});
+    X(ws,P1,7,F('G'+(P1+1),d.eduYouth),{bold:true,fill:CL.auto,fmt:FM.money,color:RED});
+    X(ws,P1,8,1,{bold:true,fill:CL.auto,fmt:FM.pct});
+    X(ws,P1+1,1,'보상금',{bold:true,fill:CL.subhd}); X(ws,P1+1,2,'[310]보전금',{bold:true,size:10});
+    X(ws,P1+1,3,'[01]보상금',{bold:true,size:10}); X(ws,P1+1,4,'직무교육참여수당',{align:'left',size:10,color:BLUE});
+    ws.mergeCells(P1+1,5,P1+1,6);
+    X(ws,P1+1,5,nf(d.n)+'명 x '+d.eduDays+'일 x 10,000원',{align:'left',size:10,color:BLUE});
+    X(ws,P1+1,7,F('B10*G9*10000',d.eduYouth),{fmt:FM.money,color:BLUE,bold:true});
+    X(ws,P1+1,8,1,{fmt:FM.pct}); X(ws,P1+1,9,undefined,{});
+
+    var T=P1+3;
+    sectionTitle(ws,T-1,'4. 예산 총괄');
+    X(ws,T,1,'구분',{bold:true,fill:CL.hdr}); ws.mergeCells(T,2,T,6); X(ws,T,2,'항목',{bold:true,fill:CL.hdr});
+    X(ws,T,7,'금액',{bold:true,fill:CL.hdr}); X(ws,T,8,'비율',{bold:true,fill:CL.hdr}); X(ws,T,9,'편성기준',{bold:true,fill:CL.hdr});
+    ws.mergeCells(T+1,1,T+1,6);
+    X(ws,T+1,1,'직무교육 총사업비 계',{bold:true,fill:CL.redbg,color:RED,size:12});
+    X(ws,T+1,7,F('G'+(T+2)+'+G'+(T+3),d.eduInst+d.eduYouth),{bold:true,fill:CL.redbg,color:RED,fmt:FM.money,size:12});
+    X(ws,T+1,8,undefined,{fill:CL.redbg}); X(ws,T+1,9,undefined,{fill:CL.redbg});
+    ws.getRow(T+1).height=24;
+    var rows2=[['보상금(청년 직무교육수당) 계',d.eduYouth],['교육기관 운영비 계',d.eduInst],
+               ['[110]인건비',d.eduLaborAmt],['[210]운영비',d.eduOperAmt],['[220]여비',0],['[240]업무추진비',0]];
+    ws.mergeCells(T+2,1,T+7,1); X(ws,T+2,1,'전체예산',{bold:true,fill:CL.subhd});
+    rows2.forEach(function(t,i){
+      var rr=T+2+i;
+      if(i>0) X(ws,rr,1,undefined,{fill:CL.subhd});
+      ws.mergeCells(rr,2,rr,6); X(ws,rr,2,t[0],{align:'left',bold:i<2});
+      if(i===0) X(ws,rr,7,F('G'+P1,t[1]),{fmt:FM.money,bold:true});
+      else if(i===1) X(ws,rr,7,F('G'+(Hd+1),t[1]),{fmt:FM.money,bold:true});
+      else X(ws,rr,7,F('SUMIF($B$'+st+':$B$'+endRow+',B'+rr+',$G$'+st+':$G$'+endRow+')',t[1]),{fmt:FM.money});
+      X(ws,rr,8, i<2? undefined : F('G'+rr+'/$G$'+(T+3), d.eduInst? t[1]/d.eduInst:0),{fmt:FM.pct});
+      X(ws,rr,9, i===2?'70%이내 편성':(i===5?'5%이내 편성':undefined),{size:9,color:GRAY});
+    });
+    noteRow(ws,T+9,'※ 강사비 재원 '+wn(d.eduOperAmt)+' · 반 편성 '+d.classes.length+'개(총 강의시간 '+nf(d.teachHours)+'시간) · 평균 시간당 강사비 '+wn(Math.round(d.avgPerHour)));
+    return ws;
+  }
+
+  function budgetBook(){
+    var D=window.__data, list=D.list, c=D.cfg;
+    var wb=new ExcelJS.Workbook();
+    wb.creator='미래내일 일경험 예산편성 계산기';
+    list.forEach(function(d){
+      ilgyeongheomSheet(wb,d,c);
+      if(c.eduOn) eduSheet(wb,d,c);
+    });
+    return wb;
+  }
+
+  $('btn-xls-cmp').addEventListener('click', function(){
+    if(!ensureXLSX()) return;
+    saveBook(compareBook(), '일경험_인원별_예산비교_'+(window.__data.cfg.type==='intern'?'인턴형':'프로젝트형')+'.xlsx');
+  });
+  $('btn-xls-form').addEventListener('click', function(){
+    if(!ensureXLSX()) return;
+    saveBook(budgetBook(), '일경험_예산산출서_'+(window.__data.cfg.type==='intern'?'인턴형':'프로젝트형')+'_'+window.__data.list.length+'개안.xlsx');
+  });
+
+  syncVisibility();
+  render();
+})();
+</script>
+</body>
+</html>
