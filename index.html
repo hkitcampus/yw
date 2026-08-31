@@ -118,6 +118,8 @@
   table.cmp td.lbl{font-weight:600;white-space:nowrap}
   table.cmp td.lbl small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
   table.cmp tr.sub td.lbl{font-weight:400;color:var(--muted);padding-left:26px}
+  table.cmp tr.sub2 td.lbl{font-weight:400;color:var(--muted);padding-left:46px;font-size:12.5px}
+  table.cmp tr.sub2 td.v{color:var(--muted);font-weight:600;font-size:12.5px}
   table.cmp tr.sub td.v{color:var(--muted);font-weight:600}
   table.cmp tr.gap td{padding:0;height:8px;background:#F7F9FC;border-bottom:1px solid var(--line)}
   /* 총사업비 합계 행 */
@@ -413,7 +415,7 @@
   }
   function pctTxt(r){ return (r*100).toFixed(1).replace(/\.0$/,'')+'%'; }
   function numVal(el, fb){ var v=parseFloat(el.value); return (el.value.trim()===''||isNaN(v))?fb:v; }
-  function floorTo(n,u){ return Math.floor(n/u)*u; }
+  function floorTo(n,u){ return Math.floor(Math.round(n)/u)*u; }
 
   var scenarios = [50,100,200];
   var selected = 1;
@@ -477,6 +479,10 @@
         adminTotal += P.admin;
       });
       meta.generalN=generalN; meta.socialN=socialN;
+      meta.bd={company:meta.parts.general.company+meta.parts.social.company,
+               mentor:meta.parts.general.mentor+meta.parts.social.mentor,
+               third:meta.parts.general.stay+meta.parts.social.stay,
+               youth:meta.parts.general.youth+meta.parts.social.youth, thirdLabel:'체류지원비'};
       meta.adminCalc = [{n:generalN,u:U.intern.general},{n:socialN,u:U.intern.social}].filter(function(g){return g.n>0;})
         .map(function(g){return nf(g.u.admin)+'원 × '+nf(g.n)+'명';}).join('  +  ');
       meta.typeLabel='인턴형'+(c.socialOn?' (일반+사회참여형)':' (일반)');
@@ -494,6 +500,8 @@
       meta.teams=teams; meta.months=months;
       meta.parts={n:n, teams:teams, months:months, weeks:c.weeks, company:companyTotal,
         mentor:U.project.mentor*n*c.weeks, team:teamTotal, youth:U.project.youth*n*months, admin:adminTotal};
+      meta.bd={company:meta.parts.company, mentor:meta.parts.mentor, third:meta.parts.team,
+               youth:meta.parts.youth, thirdLabel:'팀지원비'};
       meta.adminCalc=nf(U.project.admin)+'원 × '+nf(n)+'명';
       meta.typeLabel='프로젝트형'; meta.periodLabel=mL;
     }
@@ -514,15 +522,21 @@
 
     var eduLaborAmt=floorTo(eduInst*c.eduLaborRate,1000);
     var eduOperAmt =eduInst-eduLaborAmt;          // 강사비 재원 (인건비 제외 운영비 전액)
-    var feeRate = 1 - c.eduLaborRate;             // 강사비 비율
+    var feeRate = eduInst>0 ? eduOperAmt/eduInst : (1-c.eduLaborRate);   // 실제 재원 기준 강사비 비율
 
     /* 반별 강사비 */
     var roster = c.eduOn ? getRoster(n,c) : [];
-    var classes = roster.map(function(cn){
-      var total = U.edu.inst*cn*c.eduHours*feeRate;
-      return {n:cn, hours:c.eduHours, perHour: total/c.eduHours, total:total};
-    });
     var assigned = roster.reduce(function(s,v){return s+v;},0);
+    var classes = roster.map(function(cn){
+      var total = Math.round(U.edu.inst*cn*c.eduHours*feeRate);
+      return {n:cn, hours:c.eduHours, perHour: c.eduHours? total/c.eduHours : 0, total:total};
+    });
+    if(classes.length){   // 반올림 잔차를 마지막 반에 흡수 → 반별 합계 = 강사비 재원
+      var want=(assigned===n)? eduOperAmt : Math.round(U.edu.inst*assigned*c.eduHours*feeRate);
+      var got=classes.reduce(function(s,x){return s+x.total;},0), diff=want-got;
+      if(diff!==0){ var LC=classes[classes.length-1];
+        LC.total+=diff; LC.perHour=c.eduHours? LC.total/c.eduHours : 0; }
+    }
     var teachHours = c.eduHours*classes.length;
     var feeAssigned = classes.reduce(function(s,x){return s+x.total;},0);
     var avgPerHour = teachHours? feeAssigned/teachHours : 0;
@@ -595,18 +609,33 @@
     if(c.type==='project') b += cmpRow('팀 수','1팀 4명 기준',function(d){return nf(d.meta.teams)+'개팀';},'sub');
     else if(c.socialOn) b += cmpRow('일반 / 사회참여형','인원 배분',function(d){return nf(d.meta.generalN)+' / '+nf(d.meta.socialN)+'명';},'sub');
 
-    b += cmpRow('일경험 보상금','보전금(310) 보상금(01)',function(d){return wn(d.compTotal);});
-    b += cmpRow('└ 기업지원금','참여기업 지급분',function(d){return wn(d.companyTotal);},'sub');
-    b += cmpRow('운영기관 운영비','인당 '+(c.type==='project'?'70만원':(c.socialOn?'70만/80만원':'70만원')),function(d){return wn(d.adminTotal);});
-    b += cmpRow('└ 인건비 ('+pctTxt(c.laborRate)+')','',function(d){return wn(d.labor);},'sub');
-    b += cmpRow('└ 운영비 · 여비 · 업무추진비','',function(d){return wn(d.oper+d.trip+d.biz);},'sub');
+    /* 1. 운영기관 운영비 */
+    b += cmpRow('1. 운영기관 운영비 총액','인당 '+(c.type==='project'?'70만원':(c.socialOn?'일반 70만 / 특화 80만원':'70만원')),
+      function(d){return wn(d.adminTotal);});
+    b += cmpRow('└ 인건비 ('+pctTxt(c.laborRate)+')','[110]인건비 · 보수(01)',function(d){return wn(d.labor);},'sub');
+    b += cmpRow('└ 운영비 · 여비 · 업무추진비 ('+pctTxt(1-c.laborRate)+')','[210]·[220]·[240] · 회계정산금 포함',
+      function(d){return wn(d.oper+d.trip+d.biz);},'sub');
+    b += cmpRow('· 회계정산금 (위 금액에 포함)','일반수용비(01) 편성',
+      function(d){return wn(d.audit)+'<span class="delta">'+d.auditTxt+'</span>';},'sub2');
+
+    /* 2. 일경험 보상금 */
+    b += cmpRow('2. 일경험 보상금 총액','보전금(310) 보상금(01)',function(d){return wn(d.compTotal);});
+    b += cmpRow('└ 기업지원금','참여기업',function(d){return wn(d.meta.bd.company);},'sub');
+    b += cmpRow('└ 멘토수당','참여기업의 멘토',function(d){return wn(d.meta.bd.mentor);},'sub');
+    b += cmpRow('└ '+list[0].meta.bd.thirdLabel, c.type==='project'?'1팀(4인) 기준':'대상자 '+nf(c.stayRate*100)+'% 가정',
+      function(d){return wn(d.meta.bd.third);},'sub');
+    b += cmpRow('└ 청년지원금','참여청년',function(d){return wn(d.meta.bd.youth);},'sub');
+
+    /* 3. 사전직무교육비 */
     if(c.eduOn){
-      b += cmpRow('사전직무교육비',c.eduHours+'시간 · '+list[0].eduDays+'일',function(d){return wn(d.eduInst+d.eduYouth);});
-      b += cmpRow('└ 강사비 재원','인건비 '+pctTxt(c.eduLaborRate)+' 차감 후 전액',function(d){return wn(d.eduOperAmt);},'sub');
+      b += cmpRow('3. 사전직무교육비 총액',c.eduHours+'시간 · '+list[0].eduDays+'일',function(d){return wn(d.eduInst+d.eduYouth);});
+      b += cmpRow('└ 인건비 ('+pctTxt(c.eduLaborRate)+')','교육기관 운영비 기준',function(d){return wn(d.eduLaborAmt);},'sub');
+      b += cmpRow('└ 강사비 재원 ('+pctTxt(1-c.eduLaborRate)+')','인건비 차감 후 운영비 전액',function(d){return wn(d.eduOperAmt);},'sub');
+      b += cmpRow('└ 청년 직무교육수당','1인 1일 1만원 · '+list[0].eduDays+'일',function(d){return wn(d.eduYouth);},'sub');
       b += cmpRow('└ 시간당 강사비','반별 편성 평균',function(d){
         return wn(Math.round(d.avgPerHour))+'<span class="delta">'+d.classes.length+'개반</span>';},'sub');
     }
-    b += cmpRow('회계정산금','구간별 정액',function(d){return wn(d.audit)+'<span class="delta">'+d.auditTxt+'</span>';},'sub');
+    b += row('<td colspan="'+(list.length+1)+'"></td>','gap');
     b += cmpRow('최소 신청물량','50명 이상',function(d){
       return d.n>=minReq?'<span class="tag">충족</span>':'<span class="tag cap">미달</span>';},'sub');
     $('cmp-body').innerHTML=b;
@@ -804,23 +833,24 @@
     add('기간', function(d){return d.meta.periodLabel;});
     if(c.type==='project') add('팀 수', function(d){return d.meta.teams;});
     if(c.type==='intern'&&c.socialOn){ add('일반 인원',function(d){return d.meta.generalN;}); add('사회참여형 인원',function(d){return d.meta.socialN;}); }
-    add('일경험 보상금', function(d){return Math.round(d.compTotal);});
-    add('  기업지원금', function(d){return Math.round(d.companyTotal);});
-    add('운영기관 운영비', function(d){return Math.round(d.adminTotal);});
+    add('1. 운영기관 운영비 총액', function(d){return Math.round(d.adminTotal);});
     add('  인건비(110) 보수(01)', function(d){return d.labor;});
-    add('  운영비(210) 일반수용비 등', function(d){return d.oper;});
-    add('  여비(220) 국내여비', function(d){return d.trip;});
-    add('  업무추진비(240) 사업추진비', function(d){return d.biz;});
+    add('  운영비(210)·여비(220)·업무추진비(240)', function(d){return d.oper+d.trip+d.biz;});
+    add('    회계정산금(위 금액에 포함)', function(d){return d.audit;});
+    add('2. 일경험 보상금 총액', function(d){return Math.round(d.compTotal);});
+    add('  기업지원금', function(d){return Math.round(d.meta.bd.company);});
+    add('  멘토수당', function(d){return Math.round(d.meta.bd.mentor);});
+    add('  '+list[0].meta.bd.thirdLabel, function(d){return Math.round(d.meta.bd.third);});
+    add('  청년지원금', function(d){return Math.round(d.meta.bd.youth);});
     if(c.eduOn){
-      add('사전직무교육비', function(d){return d.eduInst+d.eduYouth;});
-      add('  교육기관 운영비', function(d){return d.eduInst;});
+      add('3. 사전직무교육비 총액', function(d){return d.eduInst+d.eduYouth;});
+      add('  인건비(110) 보수(01)', function(d){return d.eduLaborAmt;});
+      add('  강사비 재원', function(d){return d.eduOperAmt;});
       add('  청년 직무교육수당', function(d){return d.eduYouth;});
-      add('  강사비 재원(인건비 제외)', function(d){return d.eduOperAmt;});
+      add('  시간당 강사비(평균)', function(d){return Math.round(d.avgPerHour);});
       add('  반 수', function(d){return d.classes.length;});
       add('  총 강의시간', function(d){return d.teachHours;});
-      add('  평균 시간당 강사비', function(d){return Math.round(d.avgPerHour);});
     }
-    add('회계정산금', function(d){return d.audit;});
     return rows.map(function(r){ return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(','); }).join('\r\n');
   }
 
@@ -1128,24 +1158,30 @@
       line('일반 인원',null,function(d){return nf(d.meta.generalN)+'명';},'sub');
       line('사회참여형 인원',null,function(d){return nf(d.meta.socialN)+'명';},'sub');
     }
-    line('일경험 보상금','보전금(310) 보상금(01)',function(d){return d.compTotal;},'main');
-    line('└ 기업지원금',null,function(d){return d.companyTotal;},'sub');
-    line('운영기관 운영비','인당 '+(c.type==='project'?'70만원':(c.socialOn?'일반 70만 / 특화 80만원':'70만원')),
+    line(null,null,null,'gap');
+    line('1. 운영기관 운영비 총액','인당 '+(c.type==='project'?'70만원':(c.socialOn?'일반 70만 / 특화 80만원':'70만원')),
       function(d){return d.adminTotal;},'main');
     line('└ 인건비(110) 보수(01)',pctTxt(c.laborRate),function(d){return d.labor;},'sub');
-    line('└ 운영비(210) 일반수용비 등',null,function(d){return d.oper;},'sub');
-    line('└ 여비(220) 국내여비',null,function(d){return d.trip;},'sub');
-    line('└ 업무추진비(240) 사업추진비',null,function(d){return d.biz;},'sub');
+    line('└ 운영비(210)·여비(220)·업무추진비(240)',pctTxt(1-c.laborRate)+' · 회계정산금 포함',
+      function(d){return d.oper+d.trip+d.biz;},'sub');
+    line('    · 회계정산금 (위 금액에 포함)','일반수용비(01) 편성',function(d){return d.audit;},'sub');
+    line(null,null,null,'gap');
+    line('2. 일경험 보상금 총액','보전금(310) 보상금(01)',function(d){return d.compTotal;},'main');
+    line('└ 기업지원금','참여기업',function(d){return d.meta.bd.company;},'sub');
+    line('└ 멘토수당','참여기업의 멘토',function(d){return d.meta.bd.mentor;},'sub');
+    line('└ '+list[0].meta.bd.thirdLabel, c.type==='project'?'1팀(4인) 기준':'대상자 '+nf(c.stayRate*100)+'% 가정',
+      function(d){return d.meta.bd.third;},'sub');
+    line('└ 청년지원금','참여청년',function(d){return d.meta.bd.youth;},'sub');
     if(c.eduOn){
-      line('사전직무교육비',c.eduHours+'시간 · '+list[0].eduDays+'일',function(d){return d.eduInst+d.eduYouth;},'main');
-      line('└ 교육기관 운영비',null,function(d){return d.eduInst;},'sub');
-      line('└ 청년 직무교육수당',null,function(d){return d.eduYouth;},'sub');
-      line('└ 강사비 재원','인건비 '+pctTxt(c.eduLaborRate)+' 차감 후 전액',function(d){return d.eduOperAmt;},'sub');
+      line(null,null,null,'gap');
+      line('3. 사전직무교육비 총액',c.eduHours+'시간 · '+list[0].eduDays+'일',function(d){return d.eduInst+d.eduYouth;},'main');
+      line('└ 인건비(110) 보수(01)',pctTxt(c.eduLaborRate)+' · 교육기관 운영비 기준',function(d){return d.eduLaborAmt;},'sub');
+      line('└ 강사비 재원',pctTxt(1-c.eduLaborRate)+' · 인건비 차감 후 운영비 전액',function(d){return d.eduOperAmt;},'sub');
+      line('└ 청년 직무교육수당','1인 1일 1만원 · '+list[0].eduDays+'일',function(d){return d.eduYouth;},'sub');
+      line('└ 시간당 강사비','반별 편성 평균',function(d){return Math.round(d.avgPerHour);},'sub');
       line('└ 반 수 / 총 강의시간',null,function(d){return d.classes.length+'개 반 / '+nf(d.teachHours)+'시간';},'sub');
-      line('└ 평균 시간당 강사비',null,function(d){return Math.round(d.avgPerHour);},'sub');
     }
-    line('회계정산금','운영기관 사업비 구간별 정액',function(d){return d.audit;},'sub');
-    line('회계정산금 산정 기준액',null,function(d){return d.auditBase;},'sub');
+    line(null,null,null,'gap');
     line('최소 신청물량(50명) 충족',null,function(d){return d.n>=50?'충족':'미달';},'sub');
 
     r++;
@@ -1443,7 +1479,7 @@
         nf(x.perHour)+'원 x '+d.eduHours+'시간 x 1개 반 ('+nf(x.n)+'명)',x.total,'외부강사 기준 편성']);
     });
     var restFee=d.eduOperAmt-d.feeAssigned;
-    if(restFee>0.5) rows.push(['[210]운영비','[01]일반수용비','강사비 미배정 잔액',
+    if(d.unassigned>0 && restFee>0.5) rows.push(['[210]운영비','[01]일반수용비','강사비 미배정 잔액',
       '반 미배정 인원 '+nf(d.unassigned)+'명분 · 교재비·임차료 등으로 편성 가능',restFee,'']);
     var st=Hd+2, endRow=st+Math.max(rows.length,8)-1;
     ws.mergeCells(Hd+1,1,Hd+1,6);
